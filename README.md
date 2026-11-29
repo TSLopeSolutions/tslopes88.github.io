@@ -28,15 +28,17 @@ A TSLopeSolutions desenvolve ferramentas para ajudar empresas a reduzir tarefas 
 
 ## Projetos em destaque
 
-### Genos IA — ARC-1 Core
+### Genos IA
 
-Projeto de IA apresentado em demonstração na [página da TSLopeSolutions](https://tslopes88.github.io/), com arquitetura modular local, roteamento de modelos de linguagem (LLMs), telemetria e automação.
+Projeto de assistente de IA apresentado na [página da TSLopeSolutions](https://tslopes88.github.io/) e no [portfólio público do Genos IA](https://github.com/tslopes88/Genos_IA-Portfolio). O repositório público descreve o conceito, não contém o código da aplicação; recursos e disponibilidade dependem da configuração e do ambiente.
 
-### Central de Atendimento
+### Projetos públicos
 
-Aplicação web para abertura e acompanhamento de chamados, organização de fila e atendimento em equipe. A demonstração está disponível sob consulta.
+- [Cronos — organização de finanças domésticas](https://github.com/tslopes88/Cronos-Financas-Portfolio)
+- [FinanceAgent — conciliação e análise local](https://github.com/tslopes88/FinanceAgent-Portfolio)
+- [Central de Atendimento — trabalho acadêmico em Python](https://github.com/tslopes88/Trabalho_Final_Central_Atendimento)
 
-> Os projetos são exemplos de trabalho técnico e não representam, por si só, garantias de resultado, disponibilidade contínua ou homologação para uso em produção.
+Os projetos são exemplos de trabalho técnico. Consulte cada repositório para conhecer escopo, limitações, código disponível e instruções.
 
 ## Tecnologias
 
@@ -48,6 +50,17 @@ Python · Django · APIs · automação · bancos de dados · integração de IA
 - **Projetos públicos:** [github.com/tslopes88](https://github.com/tslopes88)
 - **WhatsApp:** [iniciar conversa](https://wa.me/5527992577542)
 - **Instagram:** em breve.
+
+## Desenvolvimento do site
+
+O site é estático e pode ser publicado pelo GitHub Pages. O CSS de produção fica em `assets/site.css`; para regenerá-lo após alterar classes no HTML:
+
+```bash
+npm ci
+npm run build:css
+```
+
+O arquivo CSS gerado é versionado para que a hospedagem não precise executar uma etapa de build.
 
 ---
 
