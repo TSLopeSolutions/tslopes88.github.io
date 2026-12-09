@@ -626,11 +626,45 @@
         <a href="#pacotes" data-cmd-link><span>→ Formatos de Contratação</span><kbd>#pacotes</kbd></a>
         <a href="#orcamento" data-cmd-link><span>→ Simulador de Pedido</span><kbd>#orcamento</kbd></a>
         <a href="#duvidas" data-cmd-link><span>→ Perguntas Frequentes</span><kbd>#duvidas</kbd></a>
+        <button type="button" class="cmd-action-btn" id="cmdOpenAi"><span>✦ Abrir Assistente IA (TSLS Copilot)</span><kbd>IA</kbd></button>
         <a href="https://wa.me/5527992577542" target="_blank" rel="noopener noreferrer" data-cmd-link><span>↗ Abrir WhatsApp</span><kbd>wa.me</kbd></a>
         <a href="https://github.com/tslopes88" target="_blank" rel="noopener noreferrer" data-cmd-link><span>↗ Abrir GitHub</span><kbd>github.com</kbd></a>
       </div>
     </div>
   </div>
+
+  <!-- Assistente IA TSLS Copilot (Genos Lite) -->
+  <button type="button" class="ai-launcher" id="aiToggle" aria-label="Abrir Assistente IA TSLS Copilot" aria-expanded="false">
+    <span class="ai-spark" aria-hidden="true">✦</span>
+    <span>TSLS Copilot</span>
+  </button>
+
+  <aside class="ai-widget" id="aiWidget" hidden aria-label="Assistente Virtual TSLS Copilot">
+    <div class="ai-header">
+      <div class="ai-title-wrap">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <div>
+          <strong>TSLS Copilot</strong>
+          <small>Genos Lite // Assistente TSLopeSolutions</small>
+        </div>
+      </div>
+      <button type="button" class="ai-close" id="aiClose" aria-label="Fechar assistente">✕</button>
+    </div>
+
+    <div class="ai-messages" id="aiMessages"></div>
+
+    <div class="ai-suggestions" id="aiSuggestions">
+      <button type="button" class="ai-chip" data-ai-q="Quero um site">Quero um site</button>
+      <button type="button" class="ai-chip" data-ai-q="Automatizar planilhas e PDF">Automatizar rotinas</button>
+      <button type="button" class="ai-chip" data-ai-q="Conhecer sistemas prontos">Sistemas prontos</button>
+      <button type="button" class="ai-chip ai-chip-accent" data-ai-q="Fazer triagem rápida">✦ Triagem rápida</button>
+    </div>
+
+    <form class="ai-form" id="aiForm" autocomplete="off">
+      <input type="text" id="aiInput" placeholder="Pergunte sobre sites, automação ou IA..." aria-label="Mensagem para o assistente">
+      <button type="submit" class="ai-send" aria-label="Enviar">→</button>
+    </form>
+  </aside>
 
   <!-- HUD Flutuante de Scroll / Topo -->
   <button type="button" class="scroll-hud" id="scrollHud" aria-label="Voltar ao topo">

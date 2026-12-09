@@ -332,7 +332,152 @@ document.addEventListener("DOMContentLoaded", () => {
 
   updateSimulator();
 
-  // 11. Scroll Reveal + Efeito Scramble
+  // 11. Assistente IA TSLS Copilot (Genos Lite)
+  const aiToggle = document.getElementById("aiToggle");
+  const aiWidget = document.getElementById("aiWidget");
+  const aiClose = document.getElementById("aiClose");
+  const aiMessages = document.getElementById("aiMessages");
+  const aiForm = document.getElementById("aiForm");
+  const aiInput = document.getElementById("aiInput");
+  const cmdOpenAi = document.getElementById("cmdOpenAi");
+
+  let aiBooted = false;
+  let triageStep = 0;
+  const triageData = { objetivo: "", rotina: "", nome: "" };
+
+  const appendMsg = (text, who, waText = null) => {
+    if (!aiMessages) return;
+    const div = document.createElement("div");
+    div.className = `ai-msg ${who === "user" ? "ai-msg-user" : "ai-msg-bot"}`;
+    div.textContent = text;
+    if (waText) {
+      const a = document.createElement("a");
+      a.className = "ai-msg-cta";
+      a.href = `https://wa.me/5527992577542?text=${encodeURIComponent(waText)}`;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.textContent = "Enviar diagnóstico no WhatsApp →";
+      div.appendChild(document.createElement("br"));
+      div.appendChild(a);
+    }
+    aiMessages.appendChild(div);
+    aiMessages.scrollTop = aiMessages.scrollHeight;
+  };
+
+  const openAiWidget = () => {
+    if (!aiWidget || !aiToggle) return;
+    aiWidget.hidden = false;
+    aiToggle.setAttribute("aria-expanded", "true");
+    if (!aiBooted) {
+      aiBooted = true;
+      appendMsg(
+        "Olá! Sou o TSLS Copilot (Genos Lite).\nPosso te ajudar a escolher um site, automação ou sistema sob medida. Clique em uma opção abaixo ou me diga o que você precisa!",
+        "bot"
+      );
+    }
+    if (aiInput) aiInput.focus();
+  };
+
+  const closeAiWidget = () => {
+    if (!aiWidget || !aiToggle) return;
+    aiWidget.hidden = true;
+    aiToggle.setAttribute("aria-expanded", "false");
+  };
+
+  if (aiToggle) aiToggle.addEventListener("click", () => (aiWidget.hidden ? openAiWidget() : closeAiWidget()));
+  if (aiClose) aiClose.addEventListener("click", closeAiWidget);
+  if (cmdOpenAi) {
+    cmdOpenAi.addEventListener("click", () => {
+      toggleCmd(false);
+      openAiWidget();
+    });
+  }
+
+  const getAiReply = (raw) => {
+    const q = raw.toLowerCase();
+    if (triageStep === 1) {
+      triageData.objetivo = raw;
+      triageStep = 2;
+      return { text: "Perfeito! Etapa 2 de 3: qual é o seu ramo ou a tarefa que hoje te toma mais tempo?" };
+    }
+    if (triageStep === 2) {
+      triageData.rotina = raw;
+      triageStep = 3;
+      return { text: "Entendido. Etapa 3 de 3: qual é o seu nome ou nome da empresa?" };
+    }
+    if (triageStep === 3) {
+      triageData.nome = raw;
+      triageStep = 0;
+      const waSummary = `Olá Thiago! Fiz a triagem com o TSLS Copilot no site.\n\nNome/Empresa: ${triageData.nome}\nObjetivo: ${triageData.objetivo}\nRamo/Rotina: ${triageData.rotina}`;
+      return {
+        text: `Diagnóstico pronto, ${triageData.nome}! Clique abaixo para enviar esse resumo direto para o Thiago no WhatsApp:`,
+        wa: waSummary
+      };
+    }
+    if (q.includes("triagem")) {
+      triageStep = 1;
+      return { text: "Vamos lá! Etapa 1 de 3: você busca um Site, uma Automação de rotinas, um Sistema sob medida ou Integração com IA?" };
+    }
+    if (q.includes("site") || q.includes("landing") || q.includes("domínio") || q.includes("hospedagem")) {
+      return {
+        text: "Criamos sites institucionais, landing pages e páginas para negócios locais (como ML Assessoria e Waleska Lash), responsivos, com SEO e prontos para domínio .com.br em hospedagem gratuita (Firebase ou GitHub Pages).",
+        wa: "Olá Thiago! Conversei com o TSLS Copilot e quero saber sobre a criação de um site."
+      };
+    }
+    if (q.includes("automat") || q.includes("planilha") || q.includes("pdf") || q.includes("ofx") || q.includes("xml")) {
+      return {
+        text: "Desenvolvemos automações em Python para ler extratos PDF/OFX/Excel, somar XMLs, gerar relatórios e enviar alertas no WhatsApp/Telegram sem trabalho manual.",
+        wa: "Olá Thiago! Conversei com o TSLS Copilot e quero automatizar uma rotina na minha empresa."
+      };
+    }
+    if (q.includes("sistema") || q.includes("financeagent") || q.includes("cronos") || q.includes("pronto")) {
+      return {
+        text: "Temos sistemas reais em operação: ML Gestão Operacional (rotinas contábeis), FinanceAgent (conciliação OFX/CSV local-first em SQLite WAL) e Cronos (gestão financeira). Também criamos sistemas web/desktop sob medida.",
+        wa: "Olá Thiago! Conversei com o TSLS Copilot e tenho interesse em um sistema sob medida / pronto."
+      };
+    }
+    if (q.includes("ia") || q.includes("genos") || q.includes("intelig")) {
+      return {
+        text: "Integramos assistentes de IA para triagem de clientes, atendimento por texto/voz e classificação automática de dados (como no projeto Genos IA), sempre com supervisão e segurança.",
+        wa: "Olá Thiago! Conversei com o TSLS Copilot e quero saber sobre integração de IA."
+      };
+    }
+    if (q.includes("preço") || q.includes("valor") || q.includes("quanto") || q.includes("orçamento")) {
+      return {
+        text: "Como cada projeto tem um escopo diferente, fazemos uma análise gratuita de 15 min (ou você pode usar o Simulador de Pedido aqui na página). Quer iniciar a triagem rápida?"
+      };
+    }
+    return {
+      text: "Posso te orientar sobre Sites, Automações Python/PDF/OFX, Sistemas (FinanceAgent, Cronos, Gestão Operacional) ou Integração de IA. Se preferir, clique em '✦ Triagem rápida' abaixo!",
+      wa: `Olá Thiago! Deixei uma pergunta no TSLS Copilot: "${raw}"`
+    };
+  };
+
+  const handleAiSend = (text) => {
+    const clean = (text || "").trim();
+    if (!clean) return;
+    appendMsg(clean, "user");
+    setTimeout(() => {
+      const reply = getAiReply(clean);
+      appendMsg(reply.text, "bot", reply.wa || null);
+    }, 320);
+  };
+
+  if (aiForm && aiInput) {
+    aiForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleAiSend(aiInput.value);
+      aiInput.value = "";
+    });
+  }
+
+  document.querySelectorAll("[data-ai-q]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      handleAiSend(btn.dataset.aiQ);
+    });
+  });
+
+  // 12. Scroll Reveal + Efeito Scramble
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_";
   const scrambleText = (el) => {
     const target = el.dataset.scramble;
