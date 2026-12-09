@@ -385,13 +385,72 @@ document.addEventListener("DOMContentLoaded", () => {
     aiToggle.setAttribute("aria-expanded", "false");
   };
 
-  if (aiToggle) aiToggle.addEventListener("click", () => (aiWidget.hidden ? openAiWidget() : closeAiWidget()));
+  let wasDragged = false;
+  if (aiToggle) {
+    aiToggle.addEventListener("click", () => {
+      if (wasDragged) {
+        wasDragged = false;
+        return;
+      }
+      if (aiWidget.hidden) openAiWidget();
+      else closeAiWidget();
+    });
+  }
   if (aiClose) aiClose.addEventListener("click", closeAiWidget);
   if (cmdOpenAi) {
     cmdOpenAi.addEventListener("click", () => {
       toggleCmd(false);
       openAiWidget();
     });
+  }
+
+  // Arrastar o Genos livremente pela tela (mouse e toque)
+  const genosDock = document.getElementById("genosDock");
+  if (genosDock && aiToggle) {
+    let dragging = false;
+    let startX = 0;
+    let startY = 0;
+    let originLeft = 0;
+    let originTop = 0;
+
+    aiToggle.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      wasDragged = false;
+      startX = e.clientX;
+      startY = e.clientY;
+      const rect = genosDock.getBoundingClientRect();
+      originLeft = rect.left;
+      originTop = rect.top;
+      aiToggle.classList.add("is-dragging");
+      aiToggle.setPointerCapture(e.pointerId);
+    });
+
+    aiToggle.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      if (Math.hypot(dx, dy) > 5) wasDragged = true;
+      if (!wasDragged) return;
+
+      const maxLeft = window.innerWidth - genosDock.offsetWidth - 8;
+      const maxTop = window.innerHeight - genosDock.offsetHeight - 8;
+      const nextLeft = Math.max(8, Math.min(maxLeft, originLeft + dx));
+      const nextTop = Math.max(8, Math.min(maxTop, originTop + dy));
+
+      genosDock.style.left = `${nextLeft}px`;
+      genosDock.style.top = `${nextTop}px`;
+      genosDock.style.right = "auto";
+      genosDock.style.bottom = "auto";
+    });
+
+    const stopDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      aiToggle.classList.remove("is-dragging");
+      try { aiToggle.releasePointerCapture(e.pointerId); } catch (_) {}
+    };
+    aiToggle.addEventListener("pointerup", stopDrag);
+    aiToggle.addEventListener("pointercancel", stopDrag);
   }
 
   const getAiReply = (raw) => {
