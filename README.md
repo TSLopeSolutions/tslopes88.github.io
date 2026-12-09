@@ -23,8 +23,14 @@ A TSLopeSolutions desenvolve ferramentas para ajudar empresas a reduzir tarefas 
 | Área | Aplicações |
 | --- | --- |
 | **Automação de processos** | Rotinas administrativas, tratamento de planilhas e integração entre sistemas com Python. |
+| **Criação de sites** | Sites profissionais e responsivos para apresentar serviços, marcas e negócios. |
 | **Sistemas e APIs** | Aplicações web e desktop, APIs e painéis de acompanhamento sob medida. |
 | **Inteligência artificial** | Integração de modelos de linguagem e assistentes para apoiar fluxos de trabalho. |
+
+## Sites desenvolvidos
+
+- [ML Contadora](https://mlcontadora.com.br/)
+- [Waleska Barbosa Lash](https://waleska-barbosa-lash.web.app/)
 
 ## Projetos em destaque
 
