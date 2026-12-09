@@ -371,7 +371,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!aiBooted) {
       aiBooted = true;
       appendMsg(
-        "Olá! Sou o TSLS Copilot (Genos Lite).\nPosso te ajudar a escolher um site, automação ou sistema sob medida. Clique em uma opção abaixo ou me diga o que você precisa!",
+        "Olá! Eu sou o Genos, assistente da TSLopeSolutions.\nPosso te ajudar a escolher um site, automação ou sistema sob medida. Clique em uma opção abaixo ou me diga o que você precisa!",
         "bot"
       );
     }
@@ -408,7 +408,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (triageStep === 3) {
       triageData.nome = raw;
       triageStep = 0;
-      const waSummary = `Olá Thiago! Fiz a triagem com o TSLS Copilot no site.\n\nNome/Empresa: ${triageData.nome}\nObjetivo: ${triageData.objetivo}\nRamo/Rotina: ${triageData.rotina}`;
+      const waSummary = `Olá Thiago! Fiz a triagem com o Genos no site.\n\nNome/Empresa: ${triageData.nome}\nObjetivo: ${triageData.objetivo}\nRamo/Rotina: ${triageData.rotina}`;
       return {
         text: `Diagnóstico pronto, ${triageData.nome}! Clique abaixo para enviar esse resumo direto para o Thiago no WhatsApp:`,
         wa: waSummary

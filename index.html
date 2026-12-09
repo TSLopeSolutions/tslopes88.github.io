@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=2">
+  <link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
   <!-- Camadas de Fundo Tecnológico -->
@@ -626,26 +626,26 @@
         <a href="#pacotes" data-cmd-link><span>→ Formatos de Contratação</span><kbd>#pacotes</kbd></a>
         <a href="#orcamento" data-cmd-link><span>→ Simulador de Pedido</span><kbd>#orcamento</kbd></a>
         <a href="#duvidas" data-cmd-link><span>→ Perguntas Frequentes</span><kbd>#duvidas</kbd></a>
-        <button type="button" class="cmd-action-btn" id="cmdOpenAi"><span>✦ Abrir Assistente IA (TSLS Copilot)</span><kbd>IA</kbd></button>
+        <button type="button" class="cmd-action-btn" id="cmdOpenAi"><span>✦ Falar com o Genos (IA)</span><kbd>IA</kbd></button>
         <a href="https://wa.me/5527992577542" target="_blank" rel="noopener noreferrer" data-cmd-link><span>↗ Abrir WhatsApp</span><kbd>wa.me</kbd></a>
         <a href="https://github.com/tslopes88" target="_blank" rel="noopener noreferrer" data-cmd-link><span>↗ Abrir GitHub</span><kbd>github.com</kbd></a>
       </div>
     </div>
   </div>
 
-  <!-- Assistente IA TSLS Copilot (Genos Lite) -->
-  <button type="button" class="ai-launcher" id="aiToggle" aria-label="Abrir Assistente IA TSLS Copilot" aria-expanded="false">
-    <span class="ai-spark" aria-hidden="true">✦</span>
-    <span>TSLS Copilot</span>
+  <!-- Assistente IA Genos -->
+  <button type="button" class="ai-launcher" id="aiToggle" aria-label="Conversar com o Genos" aria-expanded="false">
+    <img src="assets/genos-avatar.jpg" alt="" class="ai-avatar-mini">
+    <span>Genos</span>
   </button>
 
-  <aside class="ai-widget" id="aiWidget" hidden aria-label="Assistente Virtual TSLS Copilot">
+  <aside class="ai-widget" id="aiWidget" hidden aria-label="Assistente Virtual Genos">
     <div class="ai-header">
       <div class="ai-title-wrap">
-        <span class="pulse-dot" aria-hidden="true"></span>
+        <img src="assets/genos-avatar.jpg" alt="Genos" class="ai-avatar-head">
         <div>
-          <strong>TSLS Copilot</strong>
-          <small>Genos Lite // Assistente TSLopeSolutions</small>
+          <strong>Genos <span class="ai-online-dot" aria-hidden="true"></span></strong>
+          <small>Assistente TSLopeSolutions</small>
         </div>
       </div>
       <button type="button" class="ai-close" id="aiClose" aria-label="Fechar assistente">✕</button>
@@ -672,6 +672,6 @@
     <span>↑ TOPO</span>
   </button>
 
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
