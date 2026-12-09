@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tslopes88.github.io/sitemap.xml
+Sitemap: https://tslopesolutions.github.io/tslopes88.github.io/sitemap.xml
