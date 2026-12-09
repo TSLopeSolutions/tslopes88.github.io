@@ -366,6 +366,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const openAiWidget = () => {
     if (!aiWidget || !aiToggle) return;
+    if (genosBubble) genosBubble.hidden = true;
     aiWidget.hidden = false;
     aiToggle.setAttribute("aria-expanded", "true");
     if (!aiBooted) {
@@ -457,11 +458,82 @@ document.addEventListener("DOMContentLoaded", () => {
     const clean = (text || "").trim();
     if (!clean) return;
     appendMsg(clean, "user");
+    const typing = document.createElement("div");
+    typing.className = "ai-msg ai-msg-bot";
+    typing.style.opacity = "0.7";
+    typing.textContent = "Genos está analisando...";
+    if (aiMessages) {
+      aiMessages.appendChild(typing);
+      aiMessages.scrollTop = aiMessages.scrollHeight;
+    }
     setTimeout(() => {
+      if (typing.parentNode) typing.remove();
       const reply = getAiReply(clean);
       appendMsg(reply.text, "bot", reply.wa || null);
-    }, 320);
+    }, 450);
   };
+
+  // Interação viva do Genos na página (olhar seguindo o mouse + balão contextual no scroll)
+  const genosMiniImg = document.getElementById("genosMiniImg");
+  const genosBubble = document.getElementById("genosBubble");
+  const genosBubbleText = document.getElementById("genosBubbleText");
+  const genosBubbleClose = document.getElementById("genosBubbleClose");
+  let bubbleDismissed = false;
+
+  if (genosMiniImg) {
+    window.addEventListener("mousemove", (e) => {
+      const rect = genosMiniImg.getBoundingClientRect();
+      const dx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / 320));
+      const dy = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height / 2)) / 320));
+      genosMiniImg.style.transform = `translate(${(dx * 2.2).toFixed(1)}px, ${(dy * 2.2).toFixed(1)}px) rotate(${(dx * 6).toFixed(1)}deg)`;
+    });
+  }
+
+  if (genosBubbleClose && genosBubble) {
+    genosBubbleClose.addEventListener("click", (e) => {
+      e.stopPropagation();
+      bubbleDismissed = true;
+      genosBubble.hidden = true;
+    });
+  }
+
+  if (genosBubble) {
+    genosBubble.addEventListener("click", () => {
+      genosBubble.hidden = true;
+      openAiWidget();
+    });
+  }
+
+  const genosReactions = [
+    { id: "#demonstracao", msg: "Esse aí sou eu em ação no Genos IA!" },
+    { id: "#solucoes", msg: "Posso indicar a solução ideal pro seu negócio." },
+    { id: "#projetos", msg: "Clique nas interfaces para ampliar ou me pergunte!" },
+    { id: "#orcamento", msg: "Monte seu escopo aqui ou faça a triagem comigo!" },
+    { id: "#contato", msg: "Diagnóstico gratuito em 15 min no WhatsApp!" }
+  ];
+
+  let lastReaction = "";
+  setTimeout(() => {
+    if (!bubbleDismissed && aiWidget && aiWidget.hidden && genosBubble) {
+      genosBubble.hidden = false;
+    }
+  }, 1800);
+
+  window.addEventListener("scroll", () => {
+    if (bubbleDismissed || !aiWidget || !aiWidget.hidden || !genosBubble || !genosBubbleText) return;
+    const pos = window.scrollY + window.innerHeight * 0.45;
+    for (const r of genosReactions) {
+      const el = document.querySelector(r.id);
+      if (el && el.offsetTop <= pos && el.offsetTop + el.offsetHeight > pos) {
+        if (lastReaction !== r.id) {
+          lastReaction = r.id;
+          genosBubbleText.textContent = r.msg;
+          genosBubble.hidden = false;
+        }
+        break;
+      }
+    }
+  });
 
   if (aiForm && aiInput) {
     aiForm.addEventListener("submit", (e) => {

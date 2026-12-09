@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=3">
+  <link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
   <!-- Camadas de Fundo Tecnológico -->
@@ -633,11 +633,19 @@
     </div>
   </div>
 
-  <!-- Assistente IA Genos -->
-  <button type="button" class="ai-launcher" id="aiToggle" aria-label="Conversar com o Genos" aria-expanded="false">
-    <img src="assets/genos-avatar.jpg" alt="" class="ai-avatar-mini">
-    <span>Genos</span>
-  </button>
+  <!-- Assistente IA Genos Interativo -->
+  <div class="genos-dock" id="genosDock">
+    <div class="genos-bubble" id="genosBubble" hidden>
+      <span id="genosBubbleText">Olá! Quer um site ou automação?</span>
+      <button type="button" class="genos-bubble-close" id="genosBubbleClose" aria-label="Fechar balão">✕</button>
+    </div>
+    <button type="button" class="ai-launcher" id="aiToggle" aria-label="Conversar com o Genos" aria-expanded="false">
+      <span class="ai-avatar-ring">
+        <img src="assets/genos-avatar.jpg" alt="" class="ai-avatar-mini" id="genosMiniImg">
+      </span>
+      <span>Genos</span>
+    </button>
+  </div>
 
   <aside class="ai-widget" id="aiWidget" hidden aria-label="Assistente Virtual Genos">
     <div class="ai-header">
@@ -672,6 +680,6 @@
     <span>↑ TOPO</span>
   </button>
 
-  <script src="script.js?v=3"></script>
+  <script src="script.js?v=4"></script>
 </body>
 </html>
