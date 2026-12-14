@@ -17,6 +17,42 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 2600);
   };
 
+  // Modo Foco (redução manual de animações e fundo)
+  const focusModeBtn = document.getElementById("focusModeBtn");
+  const cmdFocusToggle = document.getElementById("cmdFocusToggle");
+  const FOCUS_STORAGE_KEY = "tsls_focus_mode";
+  let syncCanvasMotion = () => {};
+  const isReduced = () => prefersReducedMotion || document.body.classList.contains("focus-mode");
+
+  const setFocusMode = (active, notify = false) => {
+    document.body.classList.toggle("focus-mode", active);
+    if (focusModeBtn) {
+      focusModeBtn.classList.toggle("is-active", active);
+      focusModeBtn.setAttribute("aria-pressed", String(active));
+    }
+    try { localStorage.setItem(FOCUS_STORAGE_KEY, active ? "1" : "0"); } catch (_) { }
+    syncCanvasMotion();
+    if (notify) {
+      showToast(active ? "Modo foco ativado (efeitos reduzidos)." : "Modo visual completo reativado.");
+    }
+  };
+
+  let savedFocus = false;
+  try { savedFocus = localStorage.getItem(FOCUS_STORAGE_KEY) === "1"; } catch (_) { }
+  if (savedFocus) setFocusMode(true, false);
+
+  if (focusModeBtn) {
+    focusModeBtn.addEventListener("click", () => {
+      setFocusMode(!document.body.classList.contains("focus-mode"), true);
+    });
+  }
+  if (cmdFocusToggle) {
+    cmdFocusToggle.addEventListener("click", () => {
+      toggleCmd(false);
+      setFocusMode(!document.body.classList.contains("focus-mode"), true);
+    });
+  }
+
   // 1. Menu Mobile
   const menuToggle = document.getElementById("menuToggle");
   const mainNav = document.getElementById("mainNav");
@@ -100,8 +136,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // 3. Efeitos de ponteiro fino (Cursor Glow, Botões Magnéticos, 3D Tilt, Spotlight)
   const cursorGlow = document.getElementById("cursorGlow");
-  if (isFinePointer && !prefersReducedMotion) {
+  if (isFinePointer) {
     window.addEventListener("mousemove", (e) => {
+      if (isReduced()) return;
       if (cursorGlow) {
         cursorGlow.style.opacity = "1";
         cursorGlow.style.left = `${e.clientX}px`;
@@ -111,6 +148,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll(".btn-magnetic").forEach((btn) => {
       btn.addEventListener("mousemove", (e) => {
+        if (isReduced()) return;
         const rect = btn.getBoundingClientRect();
         const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
         const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
@@ -123,6 +161,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll("[data-tilt]").forEach((el) => {
       el.addEventListener("mousemove", (e) => {
+        if (isReduced()) return;
         const rect = el.getBoundingClientRect();
         const x = (e.clientX - rect.left) / rect.width - 0.5;
         const y = (e.clientY - rect.top) / rect.height - 0.5;
@@ -135,6 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     document.querySelectorAll(".spotlight-item").forEach((item) => {
       item.addEventListener("mousemove", (e) => {
+        if (isReduced()) return;
         const rect = item.getBoundingClientRect();
         item.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
         item.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
@@ -168,7 +208,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const text = cmdOutputs[clean] || `Comando '${clean}' não encontrado.\n${cmdOutputs.help}`;
     clearTimeout(typingTimer);
-    if (prefersReducedMotion) {
+    if (isReduced()) {
       terminalOutput.textContent = text;
       return;
     }
@@ -275,6 +315,160 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (_) { }
     });
   }
+
+  const downloadVcfBtn = document.getElementById("downloadVcfBtn");
+  if (downloadVcfBtn) {
+    downloadVcfBtn.addEventListener("click", () => {
+      showToast("Cartão de contato TSLopeSolutions.vcf baixado.");
+    });
+  }
+
+  // 9B. Modal de Ficha Técnica dos Projetos
+  const specModal = document.getElementById("specModal");
+  const specBackdrop = document.getElementById("specBackdrop");
+  const closeSpecModal = document.getElementById("closeSpecModal");
+  const specTag = document.getElementById("specTag");
+  const specTitle = document.getElementById("specTitle");
+  const specSummary = document.getElementById("specSummary");
+  const specChallenge = document.getElementById("specChallenge");
+  const specDelivery = document.getElementById("specDelivery");
+  const specStack = document.getElementById("specStack");
+  const specRuntime = document.getElementById("specRuntime");
+  const specPrimaryLink = document.getElementById("specPrimaryLink");
+  const specQuoteBtn = document.getElementById("specQuoteBtn");
+
+  const projectSpecs = {
+    "ml-site": {
+      tag: "Site institucional • Produção",
+      tagClass: "tag-blue",
+      title: "ML Assessoria Contábil",
+      summary: "Presença digital profissional voltada para explicar a atuação em Salão-Parceiro e gerar atendimento direto pelo WhatsApp.",
+      challenge: "Estruturar serviços contábeis de forma clara para clientes no celular e conectar a página ao domínio oficial .com.br.",
+      delivery: "Site institucional responsivo, navegação objetiva, ferramentas úteis integradas e conversão direta para o WhatsApp da contadora.",
+      stack: ["HTML5 Semântico", "CSS Responsivo", "JavaScript", "SEO Local"],
+      runtime: "Produção em mlcontadora.com.br",
+      url: "https://mlcontadora.com.br/",
+      urlLabel: "Visitar mlcontadora.com.br ↗",
+      prefill: "Site Institucional"
+    },
+    "waleska": {
+      tag: "Site de beleza • Firebase Hosting",
+      tagClass: "tag-purple",
+      title: "Waleska Barbosa Lash Design",
+      summary: "Página única criada a partir do banner e da tabela promocional da cliente, unindo identidade visual exclusiva e agendamento rápido.",
+      challenge: "Substituir imagens e tabelas dispersas por um link rápido para divulgação no Instagram @wb.lash.",
+      delivery: "Layout fiel à paleta lilás e marrom da cliente, galeria ampliável, FAQ e botões diretos para WhatsApp e Instagram.",
+      stack: ["HTML5", "CSS3", "JavaScript", "Firebase Hosting"],
+      runtime: "Produção em waleska-barbosa-lash.web.app (pronto para .com.br)",
+      url: "https://waleska-barbosa-lash.web.app/",
+      urlLabel: "Visitar site ao vivo ↗",
+      prefill: "Landing Page de Vendas"
+    },
+    "ml-gestao": {
+      tag: "Sistema Operacional • Uso Interno",
+      tagClass: "tag-green",
+      title: "ML Contabilidade — Gestão Operacional",
+      summary: "Painel interno unificado que centraliza importação de extratos, conferência Extrato x Razão, somador XML e rotinas da equipe.",
+      challenge: "Reduzir conferências manuais dispersas entre arquivos, planilhas e lembretes de prazos fiscais.",
+      delivery: "Aplicação operacional com regras De-Para, agenda, mural fiscal e validação estruturada em um fluxo único.",
+      stack: ["Python", "SQLite", "Interface Desktop/Web", "Automação XML/OFX"],
+      runtime: "Uso interno em ambiente da equipe contábil",
+      url: "https://wa.me/5527992577542?text=Ol%C3%A1%20Thiago!%20Gostaria%20de%20saber%20mais%20sobre%20sistemas%20operacionais%20como%20o%20ML%20Gest%C3%A3o.",
+      urlLabel: "Solicitar demonstração no WhatsApp ↗",
+      prefill: "Sistema Sob Medida"
+    },
+    "financeagent": {
+      tag: "Dados // Conciliação",
+      tagClass: "tag-blue",
+      title: "FinanceAgent — Central Financeira",
+      summary: "Plataforma desktop local-first para importar extratos OFX e CSV, validar lançamentos e acompanhar fluxo de caixa.",
+      challenge: "Conciliar lotes de extratos sem depender de planilhas frágeis nem enviar dados sensíveis para servidores externos.",
+      delivery: "Base SQLite em modo WAL com importação estruturada, categorização de despesas e painel executivo local.",
+      stack: ["Python", "SQLite WAL", "Parser OFX/CSV", "Diagnóstico Financeiro"],
+      runtime: "Execução local-first • Portfólio público no GitHub",
+      url: "https://github.com/tslopesolutions/FinanceAgent-Portfolio",
+      urlLabel: "Ver repositório no GitHub ↗",
+      prefill: "Automação de Planilhas/PDF/OFX"
+    },
+    "cronos": {
+      tag: "Finanças // Python",
+      tagClass: "tag-purple",
+      title: "Cronos — Conselheiro Financeiro",
+      summary: "Aplicação local em Python e SQLite com modo privado e agente inteligente para organizar movimentações e orçamento 50/30/20.",
+      challenge: "Centralizar contas, faturas e metas orçamentárias mantendo privacidade total dos registros no dispositivo.",
+      delivery: "Interface local com categorização assistida, acompanhamento de faturas e visão consolidada de gastos.",
+      stack: ["Python", "SQLite", "Modo Privado", "Agente IA"],
+      runtime: "Aplicação local • Portfólio público no GitHub",
+      url: "https://github.com/tslopesolutions/Cronos-Financas-Portfolio",
+      urlLabel: "Ver repositório no GitHub ↗",
+      prefill: "Sistema Sob Medida"
+    },
+    "genos": {
+      tag: "IA // Assistentes",
+      tagClass: "tag-green",
+      title: "Genos IA — Assistente Configurável",
+      summary: "Projeto de assistente com interação por texto e voz, painel modular e integração de automações locais sob confirmação.",
+      challenge: "Unir interface visual, voz e execução segura de rotinas assistidas mantendo controle humano em ações críticas.",
+      delivery: "Arquitetura modular com fluxo de comandos, logs estruturados e integrações configuráveis por ambiente.",
+      stack: ["Python", "IA / LLM", "Voz & Texto", "Automação Modular"],
+      runtime: "Aplicação modular • Apresentação no GitHub",
+      url: "https://github.com/tslopesolutions/Genos_IA-Portfolio",
+      urlLabel: "Ver apresentação no GitHub ↗",
+      prefill: "Integração com IA"
+    },
+    "central": {
+      tag: "Python // Estruturas de Dados",
+      tagClass: "tag-purple",
+      title: "Central de Atendimento",
+      summary: "Sistema de terminal em Python para registrar chamados, organizar filas, priorizar solicitações e consultar protocolos.",
+      challenge: "Aplicar estruturas de dados de forma prática para ordenar atendimentos sem perder rastreabilidade de histórico.",
+      delivery: "Fluxo completo de abertura, triagem por prioridade e consulta rápida por protocolo em terminal.",
+      stack: ["Python", "Filas & Prioridade", "CLI Estruturada"],
+      runtime: "Projeto acadêmico • Código público no GitHub",
+      url: "https://github.com/tslopesolutions/Trabalho_Final_Central_Atendimento",
+      urlLabel: "Ver repositório no GitHub ↗",
+      prefill: "Sistema Sob Medida"
+    }
+  };
+
+  let specPrefillTarget = "Site Institucional";
+  const hideSpecModal = () => {
+    if (specModal) specModal.hidden = true;
+  };
+  const openSpecModal = (key) => {
+    const item = projectSpecs[key];
+    if (!item || !specModal) return;
+    if (specTag) {
+      specTag.textContent = item.tag;
+      specTag.className = `project-tag ${item.tagClass}`;
+    }
+    if (specTitle) specTitle.textContent = item.title;
+    if (specSummary) specSummary.textContent = item.summary;
+    if (specChallenge) specChallenge.textContent = item.challenge;
+    if (specDelivery) specDelivery.textContent = item.delivery;
+    if (specRuntime) specRuntime.textContent = item.runtime;
+    if (specStack) {
+      specStack.textContent = "";
+      item.stack.forEach((tech) => {
+        const badge = document.createElement("span");
+        badge.textContent = tech;
+        specStack.appendChild(badge);
+      });
+    }
+    if (specPrimaryLink) {
+      specPrimaryLink.href = item.url;
+      specPrimaryLink.textContent = item.urlLabel;
+    }
+    specPrefillTarget = item.prefill || "Site Institucional";
+    specModal.hidden = false;
+    if (closeSpecModal) closeSpecModal.focus();
+  };
+
+  document.querySelectorAll("[data-project-spec]").forEach((btn) => {
+    btn.addEventListener("click", () => openSpecModal(btn.dataset.projectSpec));
+  });
+  if (closeSpecModal) closeSpecModal.addEventListener("click", hideSpecModal);
+  if (specBackdrop) specBackdrop.addEventListener("click", hideSpecModal);
 
   // 10. Simulador de Escopo / Orçamento com highlight DOM seguro + UTMs + Copiar resumo
   const simPreview = document.getElementById("simPreviewCode");
@@ -388,23 +582,35 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const selectSimulatorService = (targetService) => {
+    if (!targetService) return;
+    simServiceBtns.forEach((b) => {
+      const match = b.dataset.service === targetService;
+      b.classList.toggle("is-selected", match);
+      if (match) selectedService = targetService;
+    });
+    updateSimulator();
+  };
+
+  if (specQuoteBtn) {
+    specQuoteBtn.addEventListener("click", () => {
+      selectSimulatorService(specPrefillTarget);
+      hideSpecModal();
+    });
+  }
+
   document.querySelectorAll("[data-prefill]").forEach((link) => {
     link.addEventListener("click", () => {
-      const targetService = link.dataset.prefill;
-      simServiceBtns.forEach((b) => {
-        const match = b.dataset.service === targetService;
-        b.classList.toggle("is-selected", match);
-        if (match) selectedService = targetService;
-      });
-      updateSimulator();
+      selectSimulatorService(link.dataset.prefill);
     });
   });
 
   updateSimulator();
 
-  // 11. Assistente IA Genos
+  // 11. Assistente IA Genos (com memória de sessão e controles modernos)
   const aiToggle = document.getElementById("aiToggle");
   const aiWidget = document.getElementById("aiWidget");
+  const aiClear = document.getElementById("aiClear");
   const aiClose = document.getElementById("aiClose");
   const aiMessages = document.getElementById("aiMessages");
   const aiForm = document.getElementById("aiForm");
@@ -416,10 +622,32 @@ document.addEventListener("DOMContentLoaded", () => {
   const genosBubbleText = document.getElementById("genosBubbleText");
   const genosBubbleClose = document.getElementById("genosBubbleClose");
 
+  const GENOS_HISTORY_KEY = "tsls_genos_history_v1";
+  const GENOS_WELCOME =
+    "Olá! Eu sou o Genos, assistente da TSLopeSolutions.\nPosso tirar dúvidas sobre sites, automações em Python, sistemas sob medida, prazos ou iniciar uma triagem rápida com você.";
+
   let aiBooted = false;
   let triageStep = 0;
   let bubbleDismissed = false;
+  let chatHistory = [];
   const triageData = { objetivo: "", rotina: "", nome: "" };
+
+  const saveChatHistory = () => {
+    try {
+      sessionStorage.setItem(GENOS_HISTORY_KEY, JSON.stringify(chatHistory.slice(-30)));
+    } catch (_) { }
+  };
+
+  const loadChatHistory = () => {
+    try {
+      const raw = sessionStorage.getItem(GENOS_HISTORY_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (_) {
+      return [];
+    }
+  };
 
   const positionAiWidget = () => {
     if (!aiWidget || !genosDock) return;
@@ -457,23 +685,54 @@ document.addEventListener("DOMContentLoaded", () => {
     if (aiWidget && !aiWidget.hidden) positionAiWidget();
   };
 
-  const appendMsg = (text, who, waText = null) => {
+  const renderMsgElement = (entry) => {
     if (!aiMessages) return;
     const div = document.createElement("div");
-    div.className = `ai-msg ${who === "user" ? "ai-msg-user" : "ai-msg-bot"}`;
-    div.textContent = text;
-    if (waText) {
-      const a = document.createElement("a");
-      a.className = "ai-msg-cta";
-      a.href = `https://wa.me/5527992577542?text=${encodeURIComponent(waText)}`;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.textContent = "Enviar diagnóstico no WhatsApp →";
-      div.appendChild(document.createElement("br"));
-      div.appendChild(a);
+    div.className = `ai-msg ${entry.who === "user" ? "ai-msg-user" : "ai-msg-bot"}`;
+    div.textContent = entry.text;
+
+    if (entry.wa || entry.navHash) {
+      const actions = document.createElement("div");
+      actions.className = "ai-msg-actions";
+      if (entry.navHash) {
+        const nav = document.createElement("a");
+        nav.className = "ai-msg-nav";
+        nav.href = entry.navHash;
+        nav.textContent = entry.navLabel || "Ir para a seção ↓";
+        nav.addEventListener("click", () => {
+          if (window.innerWidth <= 760) closeAiWidget();
+        });
+        actions.appendChild(nav);
+      }
+      if (entry.wa) {
+        const a = document.createElement("a");
+        a.className = "ai-msg-cta";
+        a.href = `https://wa.me/5527992577542?text=${encodeURIComponent(entry.wa)}`;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.textContent = "Enviar diagnóstico no WhatsApp →";
+        actions.appendChild(a);
+      }
+      div.appendChild(actions);
     }
+
     aiMessages.appendChild(div);
     aiMessages.scrollTop = aiMessages.scrollHeight;
+  };
+
+  const appendMsg = (text, who, extra = {}, persist = true) => {
+    const entry = {
+      text,
+      who,
+      wa: extra.wa || null,
+      navHash: extra.navHash || null,
+      navLabel: extra.navLabel || null
+    };
+    renderMsgElement(entry);
+    if (persist) {
+      chatHistory.push(entry);
+      saveChatHistory();
+    }
   };
 
   const openAiWidget = () => {
@@ -481,13 +740,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (genosBubble) genosBubble.hidden = true;
     positionAiWidget();
     aiWidget.hidden = false;
+    document.body.classList.add("ai-open");
     aiToggle.setAttribute("aria-expanded", "true");
     if (!aiBooted) {
       aiBooted = true;
-      appendMsg(
-        "Olá! Eu sou o Genos, assistente da TSLopeSolutions.\nPosso te ajudar a escolher um site, automação ou sistema sob medida. Clique em uma opção abaixo ou me diga o que você precisa!",
-        "bot"
-      );
+      const saved = loadChatHistory();
+      if (saved.length) {
+        chatHistory = saved;
+        saved.forEach((entry) => renderMsgElement(entry));
+      } else {
+        appendMsg(GENOS_WELCOME, "bot");
+      }
     }
     if (aiInput) aiInput.focus();
   };
@@ -495,8 +758,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const closeAiWidget = () => {
     if (!aiWidget || !aiToggle) return;
     aiWidget.hidden = true;
+    document.body.classList.remove("ai-open");
     aiToggle.setAttribute("aria-expanded", "false");
   };
+
+  if (aiClear) {
+    aiClear.addEventListener("click", () => {
+      triageStep = 0;
+      chatHistory = [];
+      try { sessionStorage.removeItem(GENOS_HISTORY_KEY); } catch (_) { }
+      if (aiMessages) aiMessages.textContent = "";
+      appendMsg(GENOS_WELCOME, "bot");
+      showToast("Conversa com o Genos reiniciada.");
+      if (aiInput) aiInput.focus();
+    });
+  }
 
   let wasDragged = false;
   if (aiToggle) {
@@ -523,6 +799,7 @@ document.addEventListener("DOMContentLoaded", () => {
       toggleCmd(cmdModal ? cmdModal.hidden : true);
     } else if (e.key === "Escape") {
       hideImgModal();
+      hideSpecModal();
       toggleCmd(false);
       closeAiWidget();
     }
@@ -628,11 +905,38 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     if (q.includes("preço") || q.includes("valor") || q.includes("quanto") || q.includes("orçamento")) {
       return {
-        text: "Como cada projeto tem um escopo diferente, fazemos uma análise gratuita de 15 min (ou você pode usar o Simulador de Pedido aqui na página). Quer iniciar a triagem rápida?"
+        text: "Cada projeto tem um escopo próprio. Fazemos uma análise gratuita de 15 min no WhatsApp ou você pode montar seu pedido direto no Simulador da página. Quer iniciar a triagem rápida?",
+        navHash: "#orcamento",
+        navLabel: "Abrir Simulador de Pedido ↓"
+      };
+    }
+    if (q.includes("prazo") || q.includes("demora") || q.includes("tempo") || q.includes("entrega")) {
+      return {
+        text: "O prazo varia conforme o projeto (landing page, site completo ou sistema sob medida). Depois de entender suas referências e materiais na conversa inicial de 15 min, já passamos o cronograma das 5 etapas."
+      };
+    }
+    if (q.includes("calcul") || q.includes("econom") || q.includes("hora")) {
+      return {
+        text: "Você pode calcular em segundos quanto tempo sua rotina manual consome por mês e por ano usando a Calculadora de Rotina aqui no site.",
+        navHash: "#calculadora",
+        navLabel: "Abrir Calculadora de Rotina ↓"
+      };
+    }
+    if (q.includes("contato") || q.includes("whatsapp") || q.includes("instagram") || q.includes("telefone") || q.includes("qrcode")) {
+      return {
+        text: "Você fala direto com o Thiago Lopes pelo WhatsApp (27) 99257-7542, pelo Instagram @tslopesolutions ou escaneando o QR Code na seção de Contato.",
+        navHash: "#contato",
+        navLabel: "Ir para Contato & QR Code ↓",
+        wa: "Olá Thiago! Vim pelo assistente Genos no site."
+      };
+    }
+    if (q.includes("dúvida") || q.includes("duvida") || q.includes("o que você") || q.includes("o que voce") || q.includes("ajuda") || /^(oi|ol[aá]|bom dia|boa tarde|boa noite)[!.?\s]*$/.test(q)) {
+      return {
+        text: "Consigo tirar suas dúvidas sobre:\n• Criação de sites (institucional, landing page e domínio .com.br)\n• Automações Python (PDF, OFX, XML e planilhas)\n• Sistemas prontos e sob medida (FinanceAgent, Cronos, Gestão)\n• Integração de IA e orçamento pelo Simulador\n\nMe diga o que você precisa ou clique em '✦ Triagem rápida' abaixo!"
       };
     }
     return {
-      text: "Posso te orientar sobre Sites, Automações Python/PDF/OFX, Sistemas (FinanceAgent, Cronos, Gestão Operacional) ou Integração de IA. Se preferir, clique em '✦ Triagem rápida' abaixo!",
+      text: "Posso te orientar sobre Sites, Automações Python/PDF/OFX, Sistemas (FinanceAgent, Cronos, Gestão Operacional), prazos ou Integração de IA. Se preferir, clique em '✦ Triagem rápida' abaixo!",
       wa: `Olá Thiago! Deixei uma pergunta com o Genos no site: "${raw}"`
     };
   };
@@ -642,9 +946,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!clean) return;
     appendMsg(clean, "user");
     const typing = document.createElement("div");
-    typing.className = "ai-msg ai-msg-bot";
-    typing.style.opacity = "0.7";
-    typing.textContent = "Genos está analisando...";
+    typing.className = "ai-msg ai-msg-bot ai-typing";
+    typing.setAttribute("aria-label", "Genos digitando");
+    typing.innerHTML = "<span></span><span></span><span></span>";
     if (aiMessages) {
       aiMessages.appendChild(typing);
       aiMessages.scrollTop = aiMessages.scrollHeight;
@@ -652,11 +956,15 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => {
       if (typing.parentNode) typing.remove();
       const reply = getAiReply(clean);
-      appendMsg(reply.text, "bot", reply.wa || null);
+      appendMsg(reply.text, "bot", {
+        wa: reply.wa || null,
+        navHash: reply.navHash || null,
+        navLabel: reply.navLabel || null
+      });
     }, 360);
   };
 
-  if (genosMiniImg && isFinePointer && !prefersReducedMotion) {
+  if (genosMiniImg && isFinePointer) {
     let miniRect = genosMiniImg.getBoundingClientRect();
     window.addEventListener("resize", () => {
       miniRect = genosMiniImg.getBoundingClientRect();
@@ -664,6 +972,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (activeLink) moveIndicator(activeLink);
     });
     window.addEventListener("mousemove", (e) => {
+      if (isReduced()) return;
       const cx = miniRect.left + miniRect.width / 2;
       const cy = miniRect.top + miniRect.height / 2;
       const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 320));
@@ -697,6 +1006,7 @@ document.addEventListener("DOMContentLoaded", () => {
     { id: "#demonstracao", msg: "Esse é o projeto Genos IA em ação!" },
     { id: "#solucoes", msg: "Posso indicar a solução ideal pro seu negócio." },
     { id: "#playground", msg: "Teste personalizar uma prévia do seu site aqui!" },
+    { id: "#calculadora", msg: "Calcule quantas horas sua rotina manual consome!" },
     { id: "#processo", msg: "Veja nossos 5 passos claros de entrega." },
     { id: "#projetos", msg: "Clique nas interfaces para ampliar ou me pergunte!" },
     { id: "#diferenciais", msg: "Veja por que código próprio abre mais rápido!" },
@@ -936,12 +1246,61 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // 11E. Calculadora de Tempo em Rotinas (#calculadora)
+  const calcTaskBtns = document.querySelectorAll("[data-calc-task]");
+  const calcHours = document.getElementById("calcHours");
+  const calcPeople = document.getElementById("calcPeople");
+  const calcHoursVal = document.getElementById("calcHoursVal");
+  const calcPeopleVal = document.getElementById("calcPeopleVal");
+  const calcTaskLabel = document.getElementById("calcTaskLabel");
+  const calcMonthHours = document.getElementById("calcMonthHours");
+  const calcYearHours = document.getElementById("calcYearHours");
+  const calcWorkdays = document.getElementById("calcWorkdays");
+  const calcWaBtn = document.getElementById("calcWaBtn");
+
+  let activeCalcTask = "Planilhas & Relatórios";
+  const updateCalculator = () => {
+    if (!calcHours || !calcPeople) return;
+    const hours = Number(calcHours.value || 6);
+    const people = Number(calcPeople.value || 2);
+    const monthHours = hours * people * 4;
+    const yearHours = hours * people * 52;
+    const workdays = Math.round(yearHours / 8);
+
+    if (calcHoursVal) calcHoursVal.textContent = `${hours}h / sem`;
+    if (calcPeopleVal) calcPeopleVal.textContent = people === 1 ? "1 pessoa" : `${people} pessoas`;
+    if (calcTaskLabel) calcTaskLabel.textContent = activeCalcTask;
+    if (calcMonthHours) calcMonthHours.textContent = `${monthHours}h`;
+    if (calcYearHours) calcYearHours.textContent = `${yearHours}h`;
+    if (calcWorkdays) calcWorkdays.textContent = String(workdays);
+
+    if (calcWaBtn) {
+      const msg =
+        `Olá Thiago! Fiz uma conta na Calculadora de Rotina do site.\n` +
+        `Rotina: ${activeCalcTask}\n` +
+        `Volume informado: ${hours}h/semana por ${people === 1 ? "1 pessoa" : `${people} pessoas`} (${monthHours}h/mês e ${yearHours}h/ano). Quero avaliar uma automação.`;
+      calcWaBtn.href = `https://wa.me/5527992577542?text=${encodeURIComponent(msg)}`;
+    }
+  };
+
+  calcTaskBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      calcTaskBtns.forEach((b) => b.classList.remove("is-selected"));
+      btn.classList.add("is-selected");
+      activeCalcTask = btn.dataset.calcTask || "Planilhas & Relatórios";
+      updateCalculator();
+    });
+  });
+  if (calcHours) calcHours.addEventListener("input", updateCalculator);
+  if (calcPeople) calcPeople.addEventListener("input", updateCalculator);
+  updateCalculator();
+
   // 12. Scroll Reveal + Efeito Scramble (declarado antes do onScrollUpdate)
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_";
   const scrambleText = (el) => {
     const target = el.dataset.scramble;
     if (!target) return;
-    if (prefersReducedMotion) {
+    if (isReduced()) {
       el.textContent = target;
       return;
     }
@@ -1132,7 +1491,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
           }
         }
-        if (stepMotion && mouse.x !== null) {
+        if (stepMotion && mouse.x !== null && !isReduced()) {
           const md = Math.hypot(nodes[i].x - mouse.x, nodes[i].y - mouse.y);
           if (md < mouse.radius) {
             ctx.strokeStyle = `rgba(47, 129, 247, ${(1 - md / mouse.radius) * 0.58})`;
@@ -1147,7 +1506,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function animate() {
-      if (document.hidden || prefersReducedMotion) {
+      if (document.hidden || isReduced()) {
         animId = null;
         return;
       }
@@ -1155,24 +1514,40 @@ document.addEventListener("DOMContentLoaded", () => {
       animId = requestAnimationFrame(animate);
     }
 
+    syncCanvasMotion = () => {
+      if (isReduced()) {
+        if (animId !== null) {
+          cancelAnimationFrame(animId);
+          animId = null;
+        }
+        renderFrame(false);
+      } else if (!document.hidden && animId === null) {
+        animate();
+      }
+    };
+
     window.addEventListener("resize", () => {
       sizeCanvas();
       initNodes();
-      if (prefersReducedMotion) renderFrame(false);
+      if (isReduced()) renderFrame(false);
     });
 
-    if (isFinePointer && !prefersReducedMotion) {
-      window.addEventListener("mousemove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+    if (isFinePointer) {
+      window.addEventListener("mousemove", (e) => {
+        if (isReduced()) return;
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }, { passive: true });
       window.addEventListener("mouseout", () => { mouse.x = null; mouse.y = null; });
     }
 
     document.addEventListener("visibilitychange", () => {
-      if (!document.hidden && !prefersReducedMotion && animId === null) {
+      if (!document.hidden && !isReduced() && animId === null) {
         animate();
       }
     });
 
-    if (prefersReducedMotion) {
+    if (isReduced()) {
       renderFrame(false);
     } else {
       animate();

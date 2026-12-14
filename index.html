@@ -27,10 +27,11 @@
 
   <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
 
   <script type="application/ld+json">
   {
@@ -147,9 +148,14 @@
         <a href="#contato" data-nav>Contato</a>
       </nav>
 
-      <button type="button" class="cmd-trigger" id="cmdTrigger" aria-label="Abrir paleta de comandos (Ctrl+K)">
-        <span>⌘</span><kbd>Ctrl+K</kbd>
-      </button>
+      <div class="header-tools">
+        <button type="button" class="focus-toggle" id="focusModeBtn" aria-pressed="false" aria-label="Alternar modo foco (reduzir efeitos)" title="Modo foco: reduzir animações e fundo">
+          <span aria-hidden="true">◐</span><span class="focus-toggle-label">Foco</span>
+        </button>
+        <button type="button" class="cmd-trigger" id="cmdTrigger" aria-label="Abrir paleta de comandos (Ctrl+K)">
+          <span>⌘</span><kbd>Ctrl+K</kbd>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -515,8 +521,86 @@
       </div>
     </section>
 
+    <!-- CALCULADORA DE ROTINA E AUTOMAÇÃO -->
+    <section class="section" id="calculadora">
+      <div class="container">
+        <div class="section-header reveal">
+          <p class="mono-label" data-scramble="CALCULADORA // 004B">CALCULADORA // 004B</p>
+          <h2 class="section-title">Quanto tempo sua rotina manual consome?</h2>
+          <p class="section-subtitle">
+            Informe quantas horas por semana você ou sua equipe gastam em tarefas repetitivas para visualizar o volume acumulado no mês e no ano.
+          </p>
+        </div>
+
+        <div class="calc-grid reveal">
+          <div class="calc-controls">
+            <div class="calc-group">
+              <p class="sim-label">Tipo de rotina principal</p>
+              <div class="calc-task-pills" role="group" aria-label="Tipo de rotina manual">
+                <button type="button" class="sim-chip is-selected" data-calc-task="Planilhas &amp; Relatórios">Planilhas &amp; Relatórios</button>
+                <button type="button" class="sim-chip" data-calc-task="PDF / OFX / XML">PDF / OFX / XML</button>
+                <button type="button" class="sim-chip" data-calc-task="Atendimento &amp; Triagem">Atendimento &amp; Triagem</button>
+                <button type="button" class="sim-chip" data-calc-task="Cadastros &amp; Alertas">Cadastros &amp; Alertas</button>
+              </div>
+            </div>
+
+            <div class="calc-slider-block">
+              <div class="calc-slider-head">
+                <label for="calcHours" class="sim-label">Horas manuais por semana (por pessoa)</label>
+                <output id="calcHoursVal" for="calcHours" class="calc-output">6h / sem</output>
+              </div>
+              <input type="range" id="calcHours" class="calc-range" min="1" max="40" value="6">
+            </div>
+
+            <div class="calc-slider-block">
+              <div class="calc-slider-head">
+                <label for="calcPeople" class="sim-label">Pessoas executando essa rotina</label>
+                <output id="calcPeopleVal" for="calcPeople" class="calc-output">2 pessoas</output>
+              </div>
+              <input type="range" id="calcPeople" class="calc-range" min="1" max="20" value="2">
+            </div>
+          </div>
+
+          <div class="calc-results" aria-live="polite">
+            <div class="calc-res-top">
+              <span class="diag-kicker">VOLUME INFORMADO // CÁLCULO DIRETO</span>
+              <span class="calc-task-badge" id="calcTaskLabel">Planilhas &amp; Relatórios</span>
+            </div>
+
+            <div class="calc-kpi-grid">
+              <div class="calc-kpi">
+                <strong id="calcMonthHours">48h</strong>
+                <span>por mês (base 4 sem)</span>
+              </div>
+              <div class="calc-kpi">
+                <strong id="calcYearHours">624h</strong>
+                <span>por ano (52 sem)</span>
+              </div>
+              <div class="calc-kpi">
+                <strong id="calcWorkdays">78</strong>
+                <span>dias de 8h no ano</span>
+              </div>
+            </div>
+
+            <p class="calc-disclaimer">
+              Estimativa aritmética baseada apenas nos números informados acima. O ganho real com automação depende das regras e sistemas da sua operação.
+            </p>
+
+            <div class="cta-row">
+              <a href="https://wa.me/5527992577542" target="_blank" rel="noopener noreferrer" class="btn btn-gh-primary btn-magnetic" id="calcWaBtn">
+                Analisar essa rotina no WhatsApp →
+              </a>
+              <a href="#orcamento" class="btn btn-gh-ghost" id="calcToQuoteBtn" data-prefill="Automação de Planilhas/PDF/OFX">
+                Levar para o Simulador
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- PROCESSO EM 5 ETAPAS CLICÁVEIS -->
-    <section class="section" id="processo">
+    <section class="section section-alt" id="processo">
       <div class="container">
         <div class="section-header reveal">
           <p class="mono-label" data-scramble="PROCESSO // 005">PROCESSO // 005</p>
@@ -595,7 +679,10 @@
                 <span>✓ Estrutura responsiva</span>
                 <span>✓ Conversão direta no WhatsApp</span>
               </div>
-              <a href="https://mlcontadora.com.br/" target="_blank" rel="noopener noreferrer" class="project-link">Visitar site ao vivo ↗</a>
+              <div class="project-actions">
+                <a href="https://mlcontadora.com.br/" target="_blank" rel="noopener noreferrer" class="project-link">Visitar site ao vivo ↗</a>
+                <button type="button" class="project-spec-btn" data-project-spec="ml-site">Ficha técnica ↗</button>
+              </div>
             </div>
           </article>
 
@@ -625,7 +712,10 @@
                 <span>✓ Galeria &amp; FAQ interativos</span>
                 <span>✓ Pronto para domínio .com.br</span>
               </div>
-              <a href="https://waleska-barbosa-lash.web.app/" target="_blank" rel="noopener noreferrer" class="project-link">Visitar site ao vivo ↗</a>
+              <div class="project-actions">
+                <a href="https://waleska-barbosa-lash.web.app/" target="_blank" rel="noopener noreferrer" class="project-link">Visitar site ao vivo ↗</a>
+                <button type="button" class="project-spec-btn" data-project-spec="waleska">Ficha técnica ↗</button>
+              </div>
             </div>
           </article>
 
@@ -641,7 +731,10 @@
                 <strong>Problema:</strong> rotinas manuais dispersas entre extratos, conferências XML e avisos de prazos fiscais da equipe.<br>
                 <strong>Solução &amp; Resultado:</strong> painel interno unificado com importação de extratos, conferência Extrato x Razão, somador XML, regras De-Para, agenda e mural fiscal em um só lugar.
               </p>
-              <span class="project-note">Sistema interno • Clique na imagem para ampliar</span>
+              <div class="project-actions">
+                <span class="project-note">Sistema interno • Clique na imagem para ampliar</span>
+                <button type="button" class="project-spec-btn" data-project-spec="ml-gestao">Ficha técnica ↗</button>
+              </div>
             </div>
           </article>
 
@@ -657,7 +750,10 @@
                 <strong>Problema:</strong> conciliar arquivos OFX/CSV e acompanhar fluxo de caixa sem depender de planilhas frágeis.<br>
                 <strong>Solução &amp; Resultado:</strong> plataforma desktop local-first em SQLite WAL que importa lotes OFX/CSV, valida lançamentos, categoriza despesas e gera diagnóstico executivo em tempo real.
               </p>
-              <a href="https://github.com/tslopesolutions/FinanceAgent-Portfolio" target="_blank" rel="noopener noreferrer" class="project-link">Ver no GitHub ↗</a>
+              <div class="project-actions">
+                <a href="https://github.com/tslopesolutions/FinanceAgent-Portfolio" target="_blank" rel="noopener noreferrer" class="project-link">Ver no GitHub ↗</a>
+                <button type="button" class="project-spec-btn" data-project-spec="financeagent">Ficha técnica ↗</button>
+              </div>
             </div>
           </article>
 
@@ -670,7 +766,10 @@
               <span class="project-tag tag-purple">Finanças // Python</span>
               <h3>Cronos — Conselheiro Financeiro</h3>
               <p>Aplicação local em Python e SQLite com modo privado e agente inteligente para organizar movimentações, acompanhar faturas e saúde orçamentária 50/30/20.</p>
-              <a href="https://github.com/tslopesolutions/Cronos-Financas-Portfolio" target="_blank" rel="noopener noreferrer" class="project-link">Ver no GitHub ↗</a>
+              <div class="project-actions">
+                <a href="https://github.com/tslopesolutions/Cronos-Financas-Portfolio" target="_blank" rel="noopener noreferrer" class="project-link">Ver no GitHub ↗</a>
+                <button type="button" class="project-spec-btn" data-project-spec="cronos">Ficha técnica ↗</button>
+              </div>
             </div>
           </article>
 
@@ -680,7 +779,10 @@
               <span class="project-tag tag-green">IA // Assistentes</span>
               <h3>Genos IA — assistente configurável</h3>
               <p>Projeto de assistente de IA que explora interação por texto e voz, integração conceitual e automações configuráveis.</p>
-              <a href="https://github.com/tslopesolutions/Genos_IA-Portfolio" target="_blank" rel="noopener noreferrer" class="project-link">Ver apresentação no GitHub ↗</a>
+              <div class="project-actions">
+                <a href="https://github.com/tslopesolutions/Genos_IA-Portfolio" target="_blank" rel="noopener noreferrer" class="project-link">Ver apresentação no GitHub ↗</a>
+                <button type="button" class="project-spec-btn" data-project-spec="genos">Ficha técnica ↗</button>
+              </div>
             </div>
           </article>
 
@@ -689,7 +791,10 @@
               <span class="project-tag tag-purple">Python // Estruturas de dados</span>
               <h3>Central de Atendimento</h3>
               <p>Projeto de terminal para registrar chamados, atender por fila, priorizar solicitações e consultar protocolos.</p>
-              <a href="https://github.com/tslopesolutions/Trabalho_Final_Central_Atendimento" target="_blank" rel="noopener noreferrer" class="project-link">Ver repositório no GitHub ↗</a>
+              <div class="project-actions">
+                <a href="https://github.com/tslopesolutions/Trabalho_Final_Central_Atendimento" target="_blank" rel="noopener noreferrer" class="project-link">Ver repositório no GitHub ↗</a>
+                <button type="button" class="project-spec-btn" data-project-spec="central">Ficha técnica ↗</button>
+              </div>
             </div>
           </article>
         </div>
@@ -1014,6 +1119,19 @@
           </a>
         </div>
 
+        <div class="contact-qr-card">
+          <div class="qr-frame">
+            <img src="assets/qr-whatsapp.png" alt="QR Code para conversar com a TSLopeSolutions no WhatsApp" width="144" height="144" loading="lazy" decoding="async" class="qr-img">
+          </div>
+          <div class="qr-copy">
+            <strong>No computador?</strong>
+            <p>Aponte a câmera do celular para abrir o WhatsApp direto ou salve o cartão digital da TSLopeSolutions na agenda.</p>
+            <a href="assets/tslopesolutions.vcf" download="TSLopeSolutions.vcf" class="btn btn-gh-ghost btn-sm" id="downloadVcfBtn">
+              Salvar contato (.vcf)
+            </a>
+          </div>
+        </div>
+
         <p class="referral-line">
           <strong>Indicação Premiada:</strong> indicou uma empresa ou profissional que fechou site ou sistema? Você ganha benefício ou desconto no acompanhamento mensal.
         </p>
@@ -1044,6 +1162,45 @@
     </div>
   </div>
 
+  <!-- Modal de Ficha Técnica de Projetos -->
+  <div class="modal" id="specModal" hidden role="dialog" aria-modal="true" aria-labelledby="specTitle">
+    <div class="modal-backdrop" id="specBackdrop"></div>
+    <div class="spec-dialog">
+      <div class="spec-head">
+        <span class="project-tag tag-blue" id="specTag">Projeto</span>
+        <button type="button" class="ai-icon-btn" id="closeSpecModal" aria-label="Fechar ficha técnica">✕</button>
+      </div>
+      <div class="spec-body">
+        <h3 id="specTitle">Ficha Técnica</h3>
+        <p class="spec-summary" id="specSummary"></p>
+        <div class="spec-grid">
+          <div class="spec-box">
+            <span>Desafio &amp; Contexto</span>
+            <p id="specChallenge"></p>
+          </div>
+          <div class="spec-box">
+            <span>Arquitetura &amp; Entrega</span>
+            <p id="specDelivery"></p>
+          </div>
+        </div>
+        <div class="spec-meta">
+          <div>
+            <span>Stack &amp; Recursos</span>
+            <div class="spec-stack" id="specStack"></div>
+          </div>
+          <div>
+            <span>Execução / Hospedagem</span>
+            <p id="specRuntime"></p>
+          </div>
+        </div>
+        <div class="spec-actions">
+          <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn-gh-primary" id="specPrimaryLink">Abrir projeto ↗</a>
+          <a href="#orcamento" class="btn btn-gh-ghost" id="specQuoteBtn">Quero algo nessa linha</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Paleta de Comandos Ctrl+K -->
   <div class="modal" id="cmdModal" hidden role="dialog" aria-modal="true" aria-label="Paleta de comandos">
     <div class="modal-backdrop" id="cmdBackdrop"></div>
@@ -1056,6 +1213,7 @@
         <a href="#diagnostico" data-cmd-link><span>→ Diagnóstico Interativo (01/06)</span><kbd>#diagnostico</kbd></a>
         <a href="#solucoes" data-cmd-link><span>→ Ir para Soluções</span><kbd>#solucoes</kbd></a>
         <a href="#playground" data-cmd-link><span>→ Testar Playground Ao Vivo</span><kbd>#playground</kbd></a>
+        <a href="#calculadora" data-cmd-link><span>→ Calculadora de Tempo em Rotinas</span><kbd>#calculadora</kbd></a>
         <a href="#processo" data-cmd-link><span>→ Processo em 5 Etapas</span><kbd>#processo</kbd></a>
         <a href="#projetos" data-cmd-link><span>→ Ver Sites e Interfaces</span><kbd>#projetos</kbd></a>
         <a href="#diferenciais" data-cmd-link><span>→ Comparativo Sob Medida</span><kbd>#diferenciais</kbd></a>
@@ -1064,6 +1222,7 @@
         <a href="#orcamento" data-cmd-link><span>→ Simulador de Pedido</span><kbd>#orcamento</kbd></a>
         <a href="#duvidas" data-cmd-link><span>→ Perguntas Frequentes</span><kbd>#duvidas</kbd></a>
         <button type="button" class="cmd-action-btn" id="cmdOpenAi"><span>✦ Falar com o Genos (IA)</span><kbd>IA</kbd></button>
+        <button type="button" class="cmd-action-btn" id="cmdFocusToggle"><span>◐ Alternar Modo Foco (reduzir efeitos)</span><kbd>Foco</kbd></button>
         <a href="https://wa.me/5527992577542" target="_blank" rel="noopener noreferrer" data-cmd-link><span>↗ Abrir WhatsApp</span><kbd>wa.me</kbd></a>
         <a href="https://github.com/tslopesolutions" target="_blank" rel="noopener noreferrer" data-cmd-link><span>↗ Abrir GitHub</span><kbd>github.com</kbd></a>
       </div>
@@ -1077,6 +1236,7 @@
     <a href="#demonstracao" class="dot-nav-link" data-dot-nav data-label="Genos IA" aria-label="Ir para Genos IA"></a>
     <a href="#solucoes" class="dot-nav-link" data-dot-nav data-label="Soluções" aria-label="Ir para Soluções"></a>
     <a href="#playground" class="dot-nav-link" data-dot-nav data-label="Playground" aria-label="Ir para Playground"></a>
+    <a href="#calculadora" class="dot-nav-link" data-dot-nav data-label="Calculadora" aria-label="Ir para Calculadora"></a>
     <a href="#processo" class="dot-nav-link" data-dot-nav data-label="Processo" aria-label="Ir para Processo"></a>
     <a href="#projetos" class="dot-nav-link" data-dot-nav data-label="Projetos" aria-label="Ir para Projetos"></a>
     <a href="#diferenciais" class="dot-nav-link" data-dot-nav data-label="Diferenciais" aria-label="Ir para Diferenciais"></a>
@@ -1109,7 +1269,10 @@
           <small>Assistente TSLopeSolutions</small>
         </div>
       </div>
-      <button type="button" class="ai-close" id="aiClose" aria-label="Fechar assistente">✕</button>
+      <div class="ai-header-actions">
+        <button type="button" class="ai-icon-btn" id="aiClear" aria-label="Reiniciar conversa" title="Reiniciar conversa">↺</button>
+        <button type="button" class="ai-close ai-icon-btn" id="aiClose" aria-label="Fechar assistente" title="Fechar (Esc)">✕</button>
+      </div>
     </div>
 
     <div class="ai-messages" id="aiMessages" aria-live="polite"></div>
@@ -1136,6 +1299,6 @@
     <span>↑ TOPO</span>
   </button>
 
-  <script src="script.js?v=12"></script>
+  <script src="script.js?v=13"></script>
 </body>
 </html>

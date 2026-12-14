@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1117">
+  <meta name="robots" content="noindex">
+  <title>404 — Página não encontrada | TSLopeSolutions</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1117;
+      --surface: #161b22;
+      --border: #30363d;
+      --fg: #e6edf3;
+      --muted: #848d97;
+      --blue: #58a6ff;
+      --green: #238636;
+      --green-hover: #2ea043;
+      --purple: #bc8cff;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(47, 129, 247, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(188, 140, 255, 0.12), transparent 45%);
+      color: var(--fg);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.65;
+    }
+    .panel {
+      width: min(620px, 100%);
+      background: rgba(22, 27, 34, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 2rem;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+    }
+    .mono {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--blue);
+      letter-spacing: 0.08em;
+      margin: 0 0 0.65rem;
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.65rem, 4vw, 2.3rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0 0 1.35rem;
+      color: var(--muted);
+    }
+    .term {
+      background: #010409;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.15rem;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.84rem;
+      color: #c9d1d9;
+      margin-bottom: 1.6rem;
+      overflow-x: auto;
+    }
+    .term .err { color: #f85149; }
+    .term .ok { color: #3fb950; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.78rem 1.25rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--green-hover);
+      transform: translateY(-1px);
+    }
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--fg);
+    }
+    .btn-ghost:hover {
+      border-color: var(--blue);
+    }
+  </style>
+</head>
+<body>
+  <main class="panel">
+    <p class="mono">HTTP 404 // ROTA NÃO ENCONTRADA</p>
+    <h1>Esse endereço não existe ou foi movido.</h1>
+    <p>Mas a página principal da TSLopeSolutions está no ar com nossos sites, sistemas sob medida, automações e contato direto.</p>
+    <div class="term" aria-label="Saída de status">
+      <div>$ tsls resolve --path</div>
+      <div class="err">✖ 404 Not Found: rota solicitada indisponível</div>
+      <div class="ok">→ Redirecionamento seguro pronto: /</div>
+    </div>
+    <div class="actions">
+      <a href="https://tslopesolutions.github.io/tslopes88.github.io/" class="btn btn-primary">Voltar para o início →</a>
+      <a href="https://wa.me/5527992577542" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">Falar no WhatsApp</a>
+    </div>
+  </main>
+</body>
+</html>
