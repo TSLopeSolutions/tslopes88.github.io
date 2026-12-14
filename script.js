@@ -1,4 +1,22 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isFinePointer =
+    window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+
+  // Toast de feedback global
+  const siteToast = document.getElementById("siteToast");
+  let toastTimer = null;
+  const showToast = (message) => {
+    if (!siteToast || !message) return;
+    siteToast.textContent = message;
+    siteToast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      siteToast.hidden = true;
+    }, 2600);
+  };
+
   // 1. Menu Mobile
   const menuToggle = document.getElementById("menuToggle");
   const mainNav = document.getElementById("mainNav");
@@ -15,11 +33,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // 2. Progresso de leitura + Header scrolled + Menu Dock deslizante
+  // 2. Navegação ativa + Progresso de leitura + Reações no scroll (listener único)
   const scrollProgress = document.getElementById("scrollProgress");
   const siteHeader = document.querySelector(".site-header");
   const navIndicator = document.getElementById("navIndicator");
   const navLinks = Array.from(document.querySelectorAll(".main-nav a[data-nav]"));
+  const sections = navLinks.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
+  const scrollHud = document.getElementById("scrollHud");
+  const scrollPct = document.getElementById("scrollPct");
 
   const moveIndicator = (el) => {
     if (!navIndicator || !el || window.innerWidth <= 760) return;
@@ -49,30 +70,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  const sections = navLinks.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
-  const scrollHud = document.getElementById("scrollHud");
-  const scrollPct = document.getElementById("scrollPct");
-
-  window.addEventListener("scroll", () => {
-    const h = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = h > 0 ? Math.round((window.scrollY / h) * 100) : 0;
-    if (scrollProgress) scrollProgress.style.width = `${pct}%`;
-    if (scrollPct) scrollPct.textContent = `${pct}%`;
-    if (scrollHud) scrollHud.classList.toggle("is-visible", window.scrollY > 360);
-    if (siteHeader) siteHeader.classList.toggle("is-scrolled", window.scrollY > 24);
-    const pos = window.scrollY + 150;
-    sections.forEach((sec, idx) => {
-      if (sec.offsetTop <= pos && sec.offsetTop + sec.offsetHeight > pos) {
-        activeLink = navLinks[idx];
-        navLinks.forEach((l) => l.classList.toggle("is-active", l === activeLink));
-        moveIndicator(activeLink);
-      }
-    });
-  });
-
   if (scrollHud) {
     scrollHud.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: prefersReducedMotion ? "auto" : "smooth" });
     });
   }
 
@@ -88,49 +88,59 @@ document.addEventListener("DOMContentLoaded", () => {
       heatmap.appendChild(cell);
       cells.push(cell);
     }
-    setInterval(() => {
-      const target = cells[Math.floor(Math.random() * cells.length)];
-      const lvl = levels[Math.floor(Math.random() * levels.length)];
-      target.className = `gh-cell ${lvl}`.trim();
-    }, 320);
-  }
-  window.addEventListener("resize", () => {
-    if (activeLink) moveIndicator(activeLink);
-  });
-
-  // 3. Cursor Glow + Botões Magnéticos + 3D Tilt
-  const cursorGlow = document.getElementById("cursorGlow");
-  window.addEventListener("mousemove", (e) => {
-    if (cursorGlow) {
-      cursorGlow.style.opacity = "1";
-      cursorGlow.style.left = `${e.clientX}px`;
-      cursorGlow.style.top = `${e.clientY}px`;
+    if (!prefersReducedMotion) {
+      setInterval(() => {
+        if (document.hidden) return;
+        const target = cells[Math.floor(Math.random() * cells.length)];
+        const lvl = levels[Math.floor(Math.random() * levels.length)];
+        target.className = `gh-cell ${lvl}`.trim();
+      }, 360);
     }
-  });
+  }
 
-  document.querySelectorAll(".btn-magnetic").forEach((btn) => {
-    btn.addEventListener("mousemove", (e) => {
-      const rect = btn.getBoundingClientRect();
-      const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
-      const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
-      btn.style.transform = `translate(${dx}px, ${dy}px)`;
-    });
-    btn.addEventListener("mouseleave", () => {
-      btn.style.transform = "";
-    });
-  });
+  // 3. Efeitos de ponteiro fino (Cursor Glow, Botões Magnéticos, 3D Tilt, Spotlight)
+  const cursorGlow = document.getElementById("cursorGlow");
+  if (isFinePointer && !prefersReducedMotion) {
+    window.addEventListener("mousemove", (e) => {
+      if (cursorGlow) {
+        cursorGlow.style.opacity = "1";
+        cursorGlow.style.left = `${e.clientX}px`;
+        cursorGlow.style.top = `${e.clientY}px`;
+      }
+    }, { passive: true });
 
-  document.querySelectorAll("[data-tilt]").forEach((el) => {
-    el.addEventListener("mousemove", (e) => {
-      const rect = el.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width - 0.5;
-      const y = (e.clientY - rect.top) / rect.height - 0.5;
-      el.style.transform = `perspective(1000px) rotateX(${(-y * 4.5).toFixed(2)}deg) rotateY(${(x * 4.5).toFixed(2)}deg)`;
+    document.querySelectorAll(".btn-magnetic").forEach((btn) => {
+      btn.addEventListener("mousemove", (e) => {
+        const rect = btn.getBoundingClientRect();
+        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.22;
+        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.22;
+        btn.style.transform = `translate(${dx}px, ${dy}px)`;
+      });
+      btn.addEventListener("mouseleave", () => {
+        btn.style.transform = "";
+      });
     });
-    el.addEventListener("mouseleave", () => {
-      el.style.transform = "";
+
+    document.querySelectorAll("[data-tilt]").forEach((el) => {
+      el.addEventListener("mousemove", (e) => {
+        const rect = el.getBoundingClientRect();
+        const x = (e.clientX - rect.left) / rect.width - 0.5;
+        const y = (e.clientY - rect.top) / rect.height - 0.5;
+        el.style.transform = `perspective(1000px) rotateX(${(-y * 4.5).toFixed(2)}deg) rotateY(${(x * 4.5).toFixed(2)}deg)`;
+      });
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "";
+      });
     });
-  });
+
+    document.querySelectorAll(".spotlight-item").forEach((item) => {
+      item.addEventListener("mousemove", (e) => {
+        const rect = item.getBoundingClientRect();
+        item.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
+        item.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
+      });
+    });
+  }
 
   // 4. Terminal Interativo com comandos reais
   const terminalOutput = document.getElementById("terminalOutput");
@@ -158,6 +168,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     const text = cmdOutputs[clean] || `Comando '${clean}' não encontrado.\n${cmdOutputs.help}`;
     clearTimeout(typingTimer);
+    if (prefersReducedMotion) {
+      terminalOutput.textContent = text;
+      return;
+    }
     let idx = 0;
     terminalOutput.textContent = "";
     const step = () => {
@@ -208,19 +222,28 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 7. Lightbox para Interfaces
+  // 7. Lightbox para Interfaces (mouse e teclado)
   const imgModal = document.getElementById("imgModal");
   const modalImg = document.getElementById("modalImg");
   const closeModal = document.getElementById("closeModal");
   const modalBackdrop = document.getElementById("modalBackdrop");
 
+  const openImgModal = (img) => {
+    if (!imgModal || !modalImg) return;
+    modalImg.src = img.getAttribute("src");
+    modalImg.alt = img.getAttribute("alt") || "Interface";
+    imgModal.hidden = false;
+    if (closeModal) closeModal.focus();
+  };
   const hideImgModal = () => { if (imgModal) imgModal.hidden = true; };
+
   document.querySelectorAll("[data-lightbox]").forEach((img) => {
-    img.addEventListener("click", () => {
-      if (!imgModal || !modalImg) return;
-      modalImg.src = img.getAttribute("src");
-      modalImg.alt = img.getAttribute("alt") || "Interface";
-      imgModal.hidden = false;
+    img.addEventListener("click", () => openImgModal(img));
+    img.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        openImgModal(img);
+      }
     });
   });
   if (closeModal) closeModal.addEventListener("click", hideImgModal);
@@ -237,15 +260,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-cmd-link]").forEach((a) => {
     a.addEventListener("click", () => toggleCmd(false));
   });
-  document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
-      e.preventDefault();
-      toggleCmd(cmdModal ? cmdModal.hidden : true);
-    } else if (e.key === "Escape") {
-      hideImgModal();
-      toggleCmd(false);
-    }
-  });
 
   // 9. Copiar WhatsApp
   const copyBtn = document.getElementById("copyWhatsAppBtn");
@@ -256,20 +270,66 @@ document.addEventListener("DOMContentLoaded", () => {
         await navigator.clipboard.writeText(val);
         const orig = copyBtn.textContent;
         copyBtn.textContent = "✓ Número copiado!";
+        showToast("WhatsApp (27) 99257-7542 copiado!");
         setTimeout(() => { copyBtn.textContent = orig; }, 2200);
-      } catch (_) {}
+      } catch (_) { }
     });
   }
 
-  // 10. Simulador de Escopo / Orçamento para WhatsApp
+  // 10. Simulador de Escopo / Orçamento com highlight DOM seguro + UTMs + Copiar resumo
   const simPreview = document.getElementById("simPreviewCode");
   const simSendBtn = document.getElementById("simSendBtn");
+  const simCopyBtn = document.getElementById("simCopyBtn");
   const simClientInput = document.getElementById("simClientName");
   const simServiceBtns = document.querySelectorAll(".sim-chip");
   const simExtraBtns = document.querySelectorAll(".sim-extra");
 
   let selectedService = "Site Institucional";
   const selectedExtras = new Set();
+  let lastOrderSummary = "";
+
+  // Captura UTMs se o visitante veio de campanha
+  const urlParams = new URLSearchParams(window.location.search);
+  const utmTags = ["utm_source", "utm_medium", "utm_campaign", "utm_term"]
+    .map((key) => {
+      const val = urlParams.get(key);
+      return val ? `${key}=${val}` : "";
+    })
+    .filter(Boolean);
+
+  const appendJsonToken = (parent, cls, text) => {
+    const span = document.createElement("span");
+    if (cls) span.className = cls;
+    span.textContent = text;
+    parent.appendChild(span);
+  };
+
+  const renderHighlightedScope = (jsonObj) => {
+    if (!simPreview) return;
+    simPreview.textContent = "";
+    const keys = Object.keys(jsonObj);
+    appendJsonToken(simPreview, "json-punc", "{\n");
+    keys.forEach((k, idx) => {
+      const val = jsonObj[k];
+      appendJsonToken(simPreview, "json-punc", "  ");
+      appendJsonToken(simPreview, "json-key", `"${k}"`);
+      appendJsonToken(simPreview, "json-punc", ": ");
+      if (Array.isArray(val)) {
+        appendJsonToken(simPreview, "json-punc", "[\n");
+        val.forEach((item, j) => {
+          appendJsonToken(simPreview, "json-punc", "    ");
+          appendJsonToken(simPreview, "json-str", JSON.stringify(item));
+          appendJsonToken(simPreview, "json-punc", j < val.length - 1 ? ",\n" : "\n");
+        });
+        appendJsonToken(simPreview, "json-punc", "  ]");
+      } else {
+        const cls = k === "status" ? "json-status" : "json-str";
+        appendJsonToken(simPreview, cls, JSON.stringify(val));
+      }
+      appendJsonToken(simPreview, "json-punc", idx < keys.length - 1 ? ",\n" : "\n");
+    });
+    appendJsonToken(simPreview, "json-punc", "}");
+  };
 
   const updateSimulator = () => {
     if (!simPreview || !simSendBtn) return;
@@ -282,12 +342,13 @@ document.addEventListener("DOMContentLoaded", () => {
       cliente: client,
       status: "Pronto para análise gratuita"
     };
-    simPreview.textContent = JSON.stringify(jsonObj, null, 2);
+    renderHighlightedScope(jsonObj);
 
     const extrasText = extrasList.length ? `\nAdicionais: ${extrasList.join(", ")}` : "";
     const clientText = client !== "Não informado" ? `\nNome/Empresa: ${client}` : "";
-    const msg = `Olá Thiago! Vi o site da TSLopeSolutions e gostaria de um orçamento.\n\nServiço: ${selectedService}${extrasText}${clientText}`;
-    simSendBtn.href = `https://wa.me/5527992577542?text=${encodeURIComponent(msg)}`;
+    const utmText = utmTags.length ? `\nOrigem: ${utmTags.join(" | ")}` : "";
+    lastOrderSummary = `Olá Thiago! Vi o site da TSLopeSolutions e gostaria de um orçamento.\n\nServiço: ${selectedService}${extrasText}${clientText}${utmText}`;
+    simSendBtn.href = `https://wa.me/5527992577542?text=${encodeURIComponent(lastOrderSummary)}`;
   };
 
   simServiceBtns.forEach((btn) => {
@@ -318,6 +379,15 @@ document.addEventListener("DOMContentLoaded", () => {
     simClientInput.addEventListener("input", updateSimulator);
   }
 
+  if (simCopyBtn && navigator.clipboard) {
+    simCopyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(lastOrderSummary);
+        showToast("Resumo do pedido copiado para a área de transferência!");
+      } catch (_) { }
+    });
+  }
+
   document.querySelectorAll("[data-prefill]").forEach((link) => {
     link.addEventListener("click", () => {
       const targetService = link.dataset.prefill;
@@ -332,7 +402,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   updateSimulator();
 
-  // 11. Assistente IA TSLS Copilot (Genos Lite)
+  // 11. Assistente IA Genos
   const aiToggle = document.getElementById("aiToggle");
   const aiWidget = document.getElementById("aiWidget");
   const aiClose = document.getElementById("aiClose");
@@ -340,10 +410,52 @@ document.addEventListener("DOMContentLoaded", () => {
   const aiForm = document.getElementById("aiForm");
   const aiInput = document.getElementById("aiInput");
   const cmdOpenAi = document.getElementById("cmdOpenAi");
+  const genosDock = document.getElementById("genosDock");
+  const genosMiniImg = document.getElementById("genosMiniImg");
+  const genosBubble = document.getElementById("genosBubble");
+  const genosBubbleText = document.getElementById("genosBubbleText");
+  const genosBubbleClose = document.getElementById("genosBubbleClose");
 
   let aiBooted = false;
   let triageStep = 0;
+  let bubbleDismissed = false;
   const triageData = { objetivo: "", rotina: "", nome: "" };
+
+  const positionAiWidget = () => {
+    if (!aiWidget || !genosDock) return;
+    if (!genosDock.style.left || window.innerWidth <= 480) {
+      aiWidget.style.left = "";
+      aiWidget.style.right = "";
+      aiWidget.style.top = "";
+      aiWidget.style.bottom = "";
+      return;
+    }
+    const dockRect = genosDock.getBoundingClientRect();
+    const wWidth = Math.min(390, window.innerWidth - 32);
+    const wHeight = Math.min(540, Math.round(window.innerHeight * 0.76));
+    const left = Math.max(16, Math.min(window.innerWidth - wWidth - 16, dockRect.right - wWidth));
+    const spaceAbove = dockRect.top - 16;
+    const top =
+      spaceAbove >= Math.min(320, wHeight)
+        ? Math.max(16, dockRect.top - Math.min(wHeight, spaceAbove) - 10)
+        : Math.min(window.innerHeight - wHeight - 16, dockRect.bottom + 10);
+
+    aiWidget.style.right = "auto";
+    aiWidget.style.bottom = "auto";
+    aiWidget.style.left = `${left}px`;
+    aiWidget.style.top = `${Math.max(16, top)}px`;
+  };
+
+  const clampGenosDock = () => {
+    if (!genosDock || !genosDock.style.left) return;
+    const maxLeft = Math.max(8, window.innerWidth - genosDock.offsetWidth - 8);
+    const maxTop = Math.max(8, window.innerHeight - genosDock.offsetHeight - 8);
+    const curLeft = parseFloat(genosDock.style.left) || 0;
+    const curTop = parseFloat(genosDock.style.top) || 0;
+    genosDock.style.left = `${Math.max(8, Math.min(maxLeft, curLeft))}px`;
+    genosDock.style.top = `${Math.max(8, Math.min(maxTop, curTop))}px`;
+    if (aiWidget && !aiWidget.hidden) positionAiWidget();
+  };
 
   const appendMsg = (text, who, waText = null) => {
     if (!aiMessages) return;
@@ -367,6 +479,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const openAiWidget = () => {
     if (!aiWidget || !aiToggle) return;
     if (genosBubble) genosBubble.hidden = true;
+    positionAiWidget();
     aiWidget.hidden = false;
     aiToggle.setAttribute("aria-expanded", "true");
     if (!aiBooted) {
@@ -404,8 +517,18 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      toggleCmd(cmdModal ? cmdModal.hidden : true);
+    } else if (e.key === "Escape") {
+      hideImgModal();
+      toggleCmd(false);
+      closeAiWidget();
+    }
+  });
+
   // Arrastar o Genos livremente pela tela (mouse e toque)
-  const genosDock = document.getElementById("genosDock");
   if (genosDock && aiToggle) {
     let dragging = false;
     let startX = 0;
@@ -441,13 +564,14 @@ document.addEventListener("DOMContentLoaded", () => {
       genosDock.style.top = `${nextTop}px`;
       genosDock.style.right = "auto";
       genosDock.style.bottom = "auto";
+      if (aiWidget && !aiWidget.hidden) positionAiWidget();
     });
 
     const stopDrag = (e) => {
       if (!dragging) return;
       dragging = false;
       aiToggle.classList.remove("is-dragging");
-      try { aiToggle.releasePointerCapture(e.pointerId); } catch (_) {}
+      try { aiToggle.releasePointerCapture(e.pointerId); } catch (_) { }
     };
     aiToggle.addEventListener("pointerup", stopDrag);
     aiToggle.addEventListener("pointercancel", stopDrag);
@@ -481,25 +605,25 @@ document.addEventListener("DOMContentLoaded", () => {
     if (q.includes("site") || q.includes("landing") || q.includes("domínio") || q.includes("hospedagem")) {
       return {
         text: "Criamos sites institucionais, landing pages e páginas para negócios locais (como ML Assessoria e Waleska Lash), responsivos, com SEO e prontos para domínio .com.br em hospedagem gratuita (Firebase ou GitHub Pages).",
-        wa: "Olá Thiago! Conversei com o TSLS Copilot e quero saber sobre a criação de um site."
+        wa: "Olá Thiago! Conversei com o Genos no site e quero saber sobre a criação de um site."
       };
     }
     if (q.includes("automat") || q.includes("planilha") || q.includes("pdf") || q.includes("ofx") || q.includes("xml")) {
       return {
         text: "Desenvolvemos automações em Python para ler extratos PDF/OFX/Excel, somar XMLs, gerar relatórios e enviar alertas no WhatsApp/Telegram sem trabalho manual.",
-        wa: "Olá Thiago! Conversei com o TSLS Copilot e quero automatizar uma rotina na minha empresa."
+        wa: "Olá Thiago! Conversei com o Genos no site e quero automatizar uma rotina na minha empresa."
       };
     }
     if (q.includes("sistema") || q.includes("financeagent") || q.includes("cronos") || q.includes("pronto")) {
       return {
         text: "Temos sistemas reais em operação: ML Gestão Operacional (rotinas contábeis), FinanceAgent (conciliação OFX/CSV local-first em SQLite WAL) e Cronos (gestão financeira). Também criamos sistemas web/desktop sob medida.",
-        wa: "Olá Thiago! Conversei com o TSLS Copilot e tenho interesse em um sistema sob medida / pronto."
+        wa: "Olá Thiago! Conversei com o Genos no site e tenho interesse em um sistema sob medida / pronto."
       };
     }
     if (q.includes("ia") || q.includes("genos") || q.includes("intelig")) {
       return {
         text: "Integramos assistentes de IA para triagem de clientes, atendimento por texto/voz e classificação automática de dados (como no projeto Genos IA), sempre com supervisão e segurança.",
-        wa: "Olá Thiago! Conversei com o TSLS Copilot e quero saber sobre integração de IA."
+        wa: "Olá Thiago! Conversei com o Genos no site e quero saber sobre integração de IA."
       };
     }
     if (q.includes("preço") || q.includes("valor") || q.includes("quanto") || q.includes("orçamento")) {
@@ -509,7 +633,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     return {
       text: "Posso te orientar sobre Sites, Automações Python/PDF/OFX, Sistemas (FinanceAgent, Cronos, Gestão Operacional) ou Integração de IA. Se preferir, clique em '✦ Triagem rápida' abaixo!",
-      wa: `Olá Thiago! Deixei uma pergunta no TSLS Copilot: "${raw}"`
+      wa: `Olá Thiago! Deixei uma pergunta com o Genos no site: "${raw}"`
     };
   };
 
@@ -529,22 +653,27 @@ document.addEventListener("DOMContentLoaded", () => {
       if (typing.parentNode) typing.remove();
       const reply = getAiReply(clean);
       appendMsg(reply.text, "bot", reply.wa || null);
-    }, 450);
+    }, 360);
   };
 
-  // Interação viva do Genos na página (olhar seguindo o mouse + balão contextual no scroll)
-  const genosMiniImg = document.getElementById("genosMiniImg");
-  const genosBubble = document.getElementById("genosBubble");
-  const genosBubbleText = document.getElementById("genosBubbleText");
-  const genosBubbleClose = document.getElementById("genosBubbleClose");
-  let bubbleDismissed = false;
-
-  if (genosMiniImg) {
+  if (genosMiniImg && isFinePointer && !prefersReducedMotion) {
+    let miniRect = genosMiniImg.getBoundingClientRect();
+    window.addEventListener("resize", () => {
+      miniRect = genosMiniImg.getBoundingClientRect();
+      clampGenosDock();
+      if (activeLink) moveIndicator(activeLink);
+    });
     window.addEventListener("mousemove", (e) => {
-      const rect = genosMiniImg.getBoundingClientRect();
-      const dx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / 320));
-      const dy = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height / 2)) / 320));
+      const cx = miniRect.left + miniRect.width / 2;
+      const cy = miniRect.top + miniRect.height / 2;
+      const dx = Math.max(-1, Math.min(1, (e.clientX - cx) / 320));
+      const dy = Math.max(-1, Math.min(1, (e.clientY - cy) / 320));
       genosMiniImg.style.transform = `translate(${(dx * 2.2).toFixed(1)}px, ${(dy * 2.2).toFixed(1)}px) rotate(${(dx * 6).toFixed(1)}deg)`;
+    }, { passive: true });
+  } else {
+    window.addEventListener("resize", () => {
+      clampGenosDock();
+      if (activeLink) moveIndicator(activeLink);
     });
   }
 
@@ -564,9 +693,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const genosReactions = [
-    { id: "#demonstracao", msg: "Esse aí sou eu em ação no Genos IA!" },
+    { id: "#diagnostico", msg: "Qual desses 6 sinais acontece hoje aí?" },
+    { id: "#demonstracao", msg: "Esse é o projeto Genos IA em ação!" },
     { id: "#solucoes", msg: "Posso indicar a solução ideal pro seu negócio." },
+    { id: "#playground", msg: "Teste personalizar uma prévia do seu site aqui!" },
+    { id: "#processo", msg: "Veja nossos 5 passos claros de entrega." },
     { id: "#projetos", msg: "Clique nas interfaces para ampliar ou me pergunte!" },
+    { id: "#diferenciais", msg: "Veja por que código próprio abre mais rápido!" },
+    { id: "#sobre", msg: "Atendimento direto com o Thiago Lopes." },
     { id: "#orcamento", msg: "Monte seu escopo aqui ou faça a triagem comigo!" },
     { id: "#contato", msg: "Diagnóstico gratuito em 15 min no WhatsApp!" }
   ];
@@ -577,22 +711,6 @@ document.addEventListener("DOMContentLoaded", () => {
       genosBubble.hidden = false;
     }
   }, 1800);
-
-  window.addEventListener("scroll", () => {
-    if (bubbleDismissed || !aiWidget || !aiWidget.hidden || !genosBubble || !genosBubbleText) return;
-    const pos = window.scrollY + window.innerHeight * 0.45;
-    for (const r of genosReactions) {
-      const el = document.querySelector(r.id);
-      if (el && el.offsetTop <= pos && el.offsetTop + el.offsetHeight > pos) {
-        if (lastReaction !== r.id) {
-          lastReaction = r.id;
-          genosBubbleText.textContent = r.msg;
-          genosBubble.hidden = false;
-        }
-        break;
-      }
-    }
-  });
 
   if (aiForm && aiInput) {
     aiForm.addEventListener("submit", (e) => {
@@ -608,11 +726,225 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // 12. Scroll Reveal + Efeito Scramble
+  // 11B. Diagnóstico Interativo (01 / 06)
+  const diagData = [
+    {
+      title: "Site lento ou invisível no Google",
+      cost: "Quem pesquisa no celular fecha a aba em poucos segundos se o site demora a carregar ou aparece mal estruturado — e você perde o cliente antes mesmo do primeiro contato.",
+      fix: "Desenvolvemos páginas leves em código próprio com imagens WebP otimizadas, SEO técnico e hospedagem rápida pronta para o domínio .com.br da sua empresa.",
+      prefill: "Site Institucional"
+    },
+    {
+      title: "Visitas que não viram mensagens no WhatsApp",
+      cost: "Anúncios e indicações até levam gente para a página, mas sem botões claros, prova visual e mensagem pronta, o visitante sai sem chamar no WhatsApp.",
+      fix: "Estruturamos a jornada com chamadas diretas, simulador/agendamento objetivo e botões de WhatsApp com mensagem já preenchida.",
+      prefill: "Landing Page de Vendas"
+    },
+    {
+      title: "Visual genérico que não passa autoridade",
+      cost: "Um site com cara de modelo pronto igual ao de vários concorrentes passa improviso e faz o cliente comparar apenas pelo menor preço.",
+      fix: "Criamos o layout fiel à identidade, paleta e logo da sua marca, valorizando seus diferenciais reais desde a primeira dobra.",
+      prefill: "Site Institucional"
+    },
+    {
+      title: "Horas perdidas em planilhas, PDFs e OFX",
+      cost: "Conferir extratos manualmente, somar XMLs ou preencher planilhas repetitivas consome tempo da equipe e abre margem para erros.",
+      fix: "Automatizamos essas rotinas com scripts em Python e aplicações local-first SQLite sob medida para processar lotes em segundos.",
+      prefill: "Automação de Planilhas/PDF/OFX"
+    },
+    {
+      title: "Catálogo ou tabela de preços presos em PDF",
+      cost: "O cliente precisa baixar um arquivo pesado no celular, dá zoom para ler e desiste ou pede preço toda hora no privado.",
+      fix: "Transformamos serviços e tabelas em vitrines rápidas na web onde o cliente escolhe o item e já envia o pedido organizado no WhatsApp.",
+      prefill: "Catálogo / Agendamento WhatsApp"
+    },
+    {
+      title: "Falta de triagem e alertas no atendimento",
+      cost: "Sem triagem inicial nem avisos automáticos, prazos passam batido e o atendimento perde tempo perguntando dados básicos manualmente.",
+      fix: "Integramos fluxos de triagem assistida, alertas automáticos (WhatsApp/Telegram) e assistentes de IA configuráveis.",
+      prefill: "Integração com IA"
+    }
+  ];
+
+  const diagBtns = document.querySelectorAll(".diag-btn[data-diag-idx]");
+  const diagBody = document.getElementById("diagBody");
+  const diagTitle = document.getElementById("diagTitle");
+  const diagCost = document.getElementById("diagCost");
+  const diagFix = document.getElementById("diagFix");
+  const diagCounter = document.getElementById("diagCounter");
+  const diagBarFill = document.getElementById("diagBarFill");
+  const diagCta = document.getElementById("diagCta");
+
+  if (diagBtns.length && diagTitle && diagCost && diagFix) {
+    diagBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.diagIdx || 0);
+        const item = diagData[idx];
+        if (!item) return;
+
+        diagBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+
+        diagTitle.textContent = item.title;
+        diagCost.textContent = item.cost;
+        diagFix.textContent = item.fix;
+        if (diagCounter) diagCounter.textContent = `0${idx + 1} / 0${diagData.length}`;
+        if (diagBarFill) diagBarFill.style.width = `${((idx + 1) / diagData.length) * 100}%`;
+        if (diagCta) diagCta.dataset.prefill = item.prefill;
+
+        if (diagBody) {
+          diagBody.classList.remove("diag-flash");
+          void diagBody.offsetWidth;
+          diagBody.classList.add("diag-flash");
+        }
+      });
+    });
+  }
+
+  // 11C. Playground Ao Vivo
+  const playBrandInput = document.getElementById("playBrandInput");
+  const playHeadlineInput = document.getElementById("playHeadlineInput");
+  const playCtaInput = document.getElementById("playCtaInput");
+  const playSwatches = document.querySelectorAll(".play-swatch");
+  const playCanvas = document.getElementById("playCanvas");
+  const playBrandPreview = document.getElementById("playBrandPreview");
+  const playUrlPreview = document.getElementById("playUrlPreview");
+  const playHeadlinePreview = document.getElementById("playHeadlinePreview");
+  const playCtaPreview = document.getElementById("playCtaPreview");
+  const playWaBtn = document.getElementById("playWaBtn");
+
+  let playAccentName = "Azul Tech";
+  const slugifyBrand = (str) => {
+    const clean = (str || "suaempresa")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "")
+      .slice(0, 24);
+    return clean || "suaempresa";
+  };
+
+  const updatePlayground = () => {
+    const brand = playBrandInput && playBrandInput.value.trim() ? playBrandInput.value.trim() : "Sua Empresa";
+    const headline =
+      playHeadlineInput && playHeadlineInput.value.trim()
+        ? playHeadlineInput.value.trim()
+        : "Atendimento profissional que gera confiança desde o primeiro clique.";
+    const cta = playCtaInput && playCtaInput.value.trim() ? playCtaInput.value.trim() : "Falar no WhatsApp";
+
+    if (playBrandPreview) playBrandPreview.textContent = brand;
+    if (playUrlPreview) playUrlPreview.textContent = `https://${slugifyBrand(brand)}.com.br`;
+    if (playHeadlinePreview) playHeadlinePreview.textContent = headline;
+    if (playCtaPreview) playCtaPreview.textContent = cta;
+
+    if (playWaBtn) {
+      const msg = `Olá Thiago! Testei o Playground no site da TSLopeSolutions e quero um projeto nessa linha:\n\nMarca: ${brand}\nChamada: ${headline}\nBotão: ${cta}\nCor de destaque: ${playAccentName}`;
+      playWaBtn.href = `https://wa.me/5527992577542?text=${encodeURIComponent(msg)}`;
+    }
+  };
+
+  if (playBrandInput || playHeadlineInput || playCtaInput) {
+    [playBrandInput, playHeadlineInput, playCtaInput].forEach((el) => {
+      if (el) el.addEventListener("input", updatePlayground);
+    });
+    playSwatches.forEach((sw) => {
+      sw.addEventListener("click", () => {
+        playSwatches.forEach((s) => {
+          const active = s === sw;
+          s.classList.toggle("is-active", active);
+          s.setAttribute("aria-pressed", String(active));
+        });
+        const accent = sw.dataset.accent || "#2f81f7";
+        playAccentName = sw.dataset.accentName || "Azul Tech";
+        if (playCanvas) playCanvas.style.setProperty("--play-accent", accent);
+        updatePlayground();
+      });
+    });
+    updatePlayground();
+  }
+
+  // 11D. Processo em 5 Passos Clicáveis
+  const procSteps = [
+    {
+      badge: "ETAPA 01 DE 05",
+      title: "Diagnóstico inicial sem compromisso",
+      desc: "Conversamos sobre seu objetivo, o público que precisa atingir e as tarefas manuais ou gargalos que precisam ser resolvidos primeiro.",
+      clientRole: "Compartilhar sua necessidade, referências e materiais que já possui (logo, serviços ou planilhas).",
+      tslRole: "Mapeamento técnico direto e recomendação objetiva da solução ideal sem complexidade desnecessária."
+    },
+    {
+      badge: "ETAPA 02 DE 05",
+      title: "Escopo claro e proposta fechada",
+      desc: "Definimos exatamente quais páginas, integrações ou rotinas serão construídas, com prazo combinado e valores transparentes.",
+      clientRole: "Validar as prioridades, formas de contato e objetivos comerciais do projeto.",
+      tslRole: "Entrega da estrutura definida por etapas para aprovação antes de iniciar o código."
+    },
+    {
+      badge: "ETAPA 03 DE 05",
+      title: "Design fiel à sua identidade",
+      desc: "Construímos o visual respeitando sua paleta, logotipo, fotos reais e legibilidade perfeita tanto no desktop quanto no celular.",
+      clientRole: "Enviar logo, fotos ou tabelas reais e revisar a prévia interativa em link de teste.",
+      tslRole: "Prototipagem visual limpa, responsiva e focada em conversão para o WhatsApp."
+    },
+    {
+      badge: "ETAPA 04 DE 05",
+      title: "Desenvolvimento e validação conjunta",
+      desc: "Programamos o site, automação ou sistema em código próprio e revisamos fluxos, formulários, velocidade e cenários reais de uso.",
+      clientRole: "Testar o link de homologação no computador e no celular e pedir ajustes finais.",
+      tslRole: "Ajustes rápidos, otimização de imagens WebP, SEO técnico e verificação sem erros."
+    },
+    {
+      badge: "ETAPA 05 DE 05",
+      title: "Publicação no ar e acompanhamento",
+      desc: "Subimos o projeto em hospedagem rápida (Firebase Hosting ou GitHub Pages) pronto para domínio .com.br e entregamos pronto para uso.",
+      clientRole: "Receber os links finais e, se desejar, contar com suporte contínuo pelo WhatsApp.",
+      tslRole: "Publicação segura, conferência final ao vivo e suporte próximo pós-entrega."
+    }
+  ];
+
+  const procBtns = document.querySelectorAll(".proc-step-btn[data-step-idx]");
+  const procTrackFill = document.getElementById("procTrackFill");
+  const procBadge = document.getElementById("procBadge");
+  const procTitle = document.getElementById("procTitle");
+  const procDesc = document.getElementById("procDesc");
+  const procClientRole = document.getElementById("procClientRole");
+  const procTslRole = document.getElementById("procTslRole");
+
+  if (procBtns.length && procTitle && procDesc) {
+    procBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const idx = Number(btn.dataset.stepIdx || 0);
+        const step = procSteps[idx];
+        if (!step) return;
+
+        procBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("is-active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+
+        if (procTrackFill) procTrackFill.style.width = `${((idx + 1) / procSteps.length) * 100}%`;
+        if (procBadge) procBadge.textContent = step.badge;
+        procTitle.textContent = step.title;
+        procDesc.textContent = step.desc;
+        if (procClientRole) procClientRole.textContent = step.clientRole;
+        if (procTslRole) procTslRole.textContent = step.tslRole;
+      });
+    });
+  }
+
+  // 12. Scroll Reveal + Efeito Scramble (declarado antes do onScrollUpdate)
   const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_";
   const scrambleText = (el) => {
     const target = el.dataset.scramble;
     if (!target) return;
+    if (prefersReducedMotion) {
+      el.textContent = target;
+      return;
+    }
     let iter = 0;
     const interval = setInterval(() => {
       el.textContent = target
@@ -625,7 +957,82 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const reveals = document.querySelectorAll(".reveal");
-  if ("IntersectionObserver" in window) {
+  const revealVisible = () => {
+    const vh = window.innerHeight || 900;
+    reveals.forEach((el) => {
+      if (el.classList.contains("is-visible")) return;
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= vh * 1.1) {
+        el.classList.add("is-visible");
+        const scr = el.querySelector("[data-scramble]") || (el.hasAttribute("data-scramble") ? el : null);
+        if (scr) scrambleText(scr);
+      }
+    });
+  };
+
+  const dotLinks = Array.from(document.querySelectorAll("[data-dot-nav]"));
+  const dotSections = dotLinks.map((l) => document.querySelector(l.getAttribute("href"))).filter(Boolean);
+
+  // Listener único de scroll com requestAnimationFrame + { passive: true }
+  let scrollTicking = false;
+  const onScrollUpdate = () => {
+    scrollTicking = false;
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = h > 0 ? Math.round((window.scrollY / h) * 100) : 0;
+    if (scrollProgress) scrollProgress.style.width = `${pct}%`;
+    if (scrollPct) scrollPct.textContent = `${pct}%`;
+    if (scrollHud) scrollHud.classList.toggle("is-visible", window.scrollY > 360);
+    if (siteHeader) siteHeader.classList.toggle("is-scrolled", window.scrollY > 24);
+    revealVisible();
+
+    const pos = window.scrollY + 150;
+    sections.forEach((sec, idx) => {
+      if (sec.offsetTop <= pos && sec.offsetTop + sec.offsetHeight > pos) {
+        activeLink = navLinks[idx];
+        navLinks.forEach((l) => l.classList.toggle("is-active", l === activeLink));
+        moveIndicator(activeLink);
+      }
+    });
+
+    if (dotLinks.length && dotSections.length) {
+      const dotPos = window.scrollY + window.innerHeight * 0.38;
+      let activeDotIdx = 0;
+      dotSections.forEach((sec, idx) => {
+        if (sec.offsetTop <= dotPos) activeDotIdx = idx;
+      });
+      dotLinks.forEach((link, idx) => {
+        const active = idx === activeDotIdx;
+        link.classList.toggle("is-active", active);
+        if (active) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      });
+    }
+
+    if (!bubbleDismissed && aiWidget && aiWidget.hidden && genosBubble && genosBubbleText) {
+      const reactPos = window.scrollY + window.innerHeight * 0.45;
+      for (const r of genosReactions) {
+        const el = document.querySelector(r.id);
+        if (el && el.offsetTop <= reactPos && el.offsetTop + el.offsetHeight > reactPos) {
+          if (lastReaction !== r.id) {
+            lastReaction = r.id;
+            genosBubbleText.textContent = r.msg;
+            genosBubble.hidden = false;
+          }
+          break;
+        }
+      }
+    }
+  };
+
+  window.addEventListener("scroll", () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(onScrollUpdate);
+    }
+  }, { passive: true });
+  onScrollUpdate();
+
+  if (!prefersReducedMotion && "IntersectionObserver" in window) {
     const obs = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -635,36 +1042,41 @@ document.addEventListener("DOMContentLoaded", () => {
           obs.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.1 });
+    }, { threshold: 0.08 });
     reveals.forEach((el) => obs.observe(el));
+    revealVisible();
+    window.addEventListener("load", revealVisible);
+    window.addEventListener("hashchange", () => setTimeout(revealVisible, 60));
   } else {
     reveals.forEach((el) => el.classList.add("is-visible"));
   }
 
-  // 11. Canvas 2D Rede Neural + Pacotes de Dados pulsantes
+  // 13. Canvas 2D Rede Neural HiDPI + Pausa em aba oculta
   const canvas = document.getElementById("tech-canvas");
   if (canvas && canvas.getContext) {
     const ctx = canvas.getContext("2d");
-    let width = (canvas.width = window.innerWidth);
-    let height = (canvas.height = window.innerHeight);
+    let width = window.innerWidth;
+    let height = window.innerHeight;
     let nodes = [];
+    let animId = null;
     const mouse = { x: null, y: null, radius: 160 };
 
-    window.addEventListener("resize", () => {
-      width = canvas.width = window.innerWidth;
-      height = canvas.height = window.innerHeight;
-      initNodes();
-    });
-    window.addEventListener("mousemove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; });
-    window.addEventListener("mouseout", () => { mouse.x = null; mouse.y = null; });
+    const sizeCanvas = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
 
     const colors = ["rgba(47, 129, 247, 0.65)", "rgba(188, 140, 255, 0.5)", "rgba(63, 185, 80, 0.5)"];
     class Node {
       constructor() {
         this.x = Math.random() * width;
         this.y = Math.random() * height;
-        this.vx = (Math.random() - 0.5) * 0.55;
-        this.vy = (Math.random() - 0.5) * 0.55;
+        this.vx = (Math.random() - 0.5) * 0.52;
+        this.vy = (Math.random() - 0.5) * 0.52;
         this.r = Math.random() * 1.9 + 0.9;
         this.color = colors[Math.floor(Math.random() * colors.length)];
       }
@@ -684,17 +1096,20 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function initNodes() {
       nodes = [];
-      const count = Math.min(95, Math.floor((width * height) / 15500));
+      const maxCount = width <= 760 ? 28 : 72;
+      const count = Math.min(maxCount, Math.floor((width * height) / 18000));
       for (let i = 0; i < count; i++) nodes.push(new Node());
     }
+
+    sizeCanvas();
     initNodes();
 
     let tick = 0;
-    function animate() {
-      tick += 0.025;
+    function renderFrame(stepMotion) {
+      if (stepMotion) tick += 0.025;
       ctx.clearRect(0, 0, width, height);
       for (let i = 0; i < nodes.length; i++) {
-        nodes[i].update();
+        if (stepMotion) nodes[i].update();
         nodes[i].draw();
         for (let j = i + 1; j < nodes.length; j++) {
           const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
@@ -706,8 +1121,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.lineTo(nodes[j].x, nodes[j].y);
             ctx.stroke();
 
-            // Pacote de dados viajando entre nós próximos
-            if ((i + j) % 19 === 0) {
+            if (stepMotion && (i + j) % 19 === 0) {
               const t = (tick + i * 0.17) % 1;
               const px = nodes[i].x + (nodes[j].x - nodes[i].x) * t;
               const py = nodes[i].y + (nodes[j].y - nodes[i].y) * t;
@@ -718,7 +1132,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
           }
         }
-        if (mouse.x !== null) {
+        if (stepMotion && mouse.x !== null) {
           const md = Math.hypot(nodes[i].x - mouse.x, nodes[i].y - mouse.y);
           if (md < mouse.radius) {
             ctx.strokeStyle = `rgba(47, 129, 247, ${(1 - md / mouse.radius) * 0.58})`;
@@ -730,8 +1144,38 @@ document.addEventListener("DOMContentLoaded", () => {
           }
         }
       }
-      requestAnimationFrame(animate);
     }
-    animate();
+
+    function animate() {
+      if (document.hidden || prefersReducedMotion) {
+        animId = null;
+        return;
+      }
+      renderFrame(true);
+      animId = requestAnimationFrame(animate);
+    }
+
+    window.addEventListener("resize", () => {
+      sizeCanvas();
+      initNodes();
+      if (prefersReducedMotion) renderFrame(false);
+    });
+
+    if (isFinePointer && !prefersReducedMotion) {
+      window.addEventListener("mousemove", (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+      window.addEventListener("mouseout", () => { mouse.x = null; mouse.y = null; });
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !prefersReducedMotion && animId === null) {
+        animate();
+      }
+    });
+
+    if (prefersReducedMotion) {
+      renderFrame(false);
+    } else {
+      animate();
+    }
   }
 });
