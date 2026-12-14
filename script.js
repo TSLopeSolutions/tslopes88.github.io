@@ -153,7 +153,7 @@ document.addEventListener("DOMContentLoaded", () => {
     ia: "$ tsls agent start --core=genos-arc1\n✓ Modelo de IA conectado aos processos\n✓ Triagem inteligente por texto e voz ativa\n✓ Supervisão e logs auditáveis habilitados\n→ Status: Assistente pronto para sua equipe.",
     projetos: "$ ls ./portfolio\n• ML Contadora (mlcontadora.com.br)\n• Waleska Barbosa Lash (waleska-barbosa-lash.web.app)\n• ML Gestão Operacional (Sistema Interno)\n• FinanceAgent & Cronos (Python + SQLite)",
     stack: "$ cat stack.json\n{ lang: ['Python', 'JS', 'HTML/CSS'], db: ['SQLite WAL'], host: ['Firebase', 'GitHub Pages'] }",
-    contato: "$ whoami --contact\nWhatsApp: (27) 99257-7542\nInstagram: @tslopesolutions\nGitHub: github.com/tslopes88",
+    contato: "$ whoami --contact\nWhatsApp: (27) 99257-7542\nInstagram: @tslopesolutions\nGitHub: github.com/tslopesolutions",
     help: "Comandos disponíveis: sites, automacao, ia, projetos, stack, contato, clear"
   };
 
