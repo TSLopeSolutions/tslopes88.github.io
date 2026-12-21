@@ -115,7 +115,19 @@
     ]
   }
   </script>
-</head>
+<style id="abas-tsl">
+.price-chip code{color:#22d3ee;font-family:ui-monospace,monospace;font-size:.86em}
+.price-ladder{margin:2rem 0;padding:1.2rem 0;border-top:1px solid rgba(34,211,238,.25);border-bottom:1px solid rgba(34,211,238,.25)}
+.ladder-row{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding:.55rem 0}
+.ladder-row code{color:#7dd3fc}
+body[data-tab] main>section{display:none}
+body[data-tab="inicio"] main>section.hero,body[data-tab="inicio"] #diagnostico,body[data-tab="inicio"] #demonstracao,
+body[data-tab="servicos"] #solucoes,body[data-tab="servicos"] #playground,body[data-tab="servicos"] #calculadora,body[data-tab="servicos"] #processo,body[data-tab="servicos"] #projetos,body[data-tab="servicos"] #diferenciais,
+body[data-tab="precos"] #pacotes,body[data-tab="precos"] #orcamento,body[data-tab="precos"] #duvidas,
+body[data-tab="historia"] #sobre,body[data-tab="contato"] #contato{display:block}
+.main-nav a[data-tab].is-active{color:#22d3ee}
+.reveal{opacity:1!important;transform:none!important}@media(max-width:760px){.main-nav{gap:.6rem;flex-wrap:wrap}}
+</style></head>
 <body>
   <a href="#conteudo-principal" class="skip-link">Pular para o conteúdo principal</a>
 
@@ -140,12 +152,11 @@
 
       <nav class="main-nav" id="mainNav" aria-label="Navegação principal">
         <span class="nav-indicator" id="navIndicator" aria-hidden="true"></span>
-        <a href="#solucoes" data-nav>Soluções</a>
-        <a href="#projetos" data-nav>Projetos</a>
-        <a href="#pacotes" data-nav>Planos</a>
-        <a href="#sobre" data-nav>Sobre</a>
-        <a href="#orcamento" data-nav>Orçamento</a>
-        <a href="#contato" data-nav>Contato</a>
+        <a href="#inicio" data-tab="inicio" data-nav>Início</a>
+        <a href="#servicos" data-tab="servicos" data-nav>Serviços</a>
+        <a href="#precos" data-tab="precos" data-nav>Preços</a>
+        <a href="#historia" data-tab="historia" data-nav>História</a>
+        <a href="#contato" data-tab="contato" data-nav>Contato</a>
       </nav>
 
       <div class="header-tools">
@@ -376,7 +387,7 @@
           <article class="cap-item spotlight-item reveal">
             <div class="cap-index">01 // Presença digital</div>
             <div class="cap-body">
-              <h3>Sites Institucionais &amp; Landing Pages</h3>
+              <h3>Sites Institucionais &amp; Landing Pages</h3><p class="price-chip"><code>// a partir de R$ 200</code> provisório · <code>completo a partir de R$ 250</code></p>
               <p>Páginas rápidas, responsivas e estruturadas para aparecer no Google local e converter visitantes em contatos no WhatsApp.</p>
               <p class="cap-practice"><strong>Na prática:</strong> Sites institucionais, páginas de campanhas (Ads) e portfólios profissionais.</p>
             </div>
@@ -412,7 +423,7 @@
           <article class="cap-item spotlight-item reveal">
             <div class="cap-index">05 // Vendas locais</div>
             <div class="cap-body">
-              <h3>Catálogos Digitais &amp; Agendamento</h3>
+              <h3>Cartão Digital, Catálogos &amp; Agendamento</h3><p class="price-chip"><code>// cartão a partir de R$ 97</code> · <code>cartão + agenda a partir de R$ 147</code></p>
               <p>Páginas objetivas para negócios locais apresentarem serviços ou produtos e receberem pedidos organizados direto no WhatsApp.</p>
               <p class="cap-practice"><strong>Na prática:</strong> Salões, clínicas, prestadores de serviço, cardápios e vitrines digitais.</p>
             </div>
@@ -424,6 +435,15 @@
               <h3>Integrações &amp; Alertas Automáticos</h3>
               <p>Conexão entre formulários, planilhas, sistemas internos e disparo automático de avisos para sua equipe.</p>
               <p class="cap-practice"><strong>Na prática:</strong> Alertas de prazos no WhatsApp/Telegram, sincronização de dados e relatórios.</p>
+            </div>
+          </article>
+          <article class="cap-item spotlight-item reveal">
+            <div class="cap-index">07 // Recepção digital</div>
+            <div class="cap-body">
+              <h3>Cartão Digital &amp; Google Meu Negócio</h3>
+              <p class="price-chip"><code>// a partir de R$ 97</code> · <code>com agenda a partir de R$ 147</code></p>
+              <p>Um link único como recepção do negócio: site, agendamento direto, WhatsApp, Instagram e Google — sem o cliente caçar link por link.</p>
+              <p class="cap-practice"><strong>Na prática:</strong> QR Code, salvar contato, localização e agenda que cai no WhatsApp.</p>
             </div>
           </article>
         </div>
@@ -887,7 +907,15 @@
           </div>
         </div>
 
-        <p class="retainer-note reveal">
+        <div class="price-ladder reveal" aria-label="Escada de preços">
+            <p class="mono-label">PREÇOS // A PARTIR DE</p>
+            <div class="ladder-row"><code>cartao_digital</code><span>a partir de <strong>R$ 97</strong></span></div>
+            <div class="ladder-row"><code>cartao + agenda_online</code><span>a partir de <strong>R$ 147</strong> · manutenção opcional R$ 29,90/mês</span></div>
+            <div class="ladder-row"><code>site_provisorio</code><span>a partir de <strong>R$ 200</strong> · online, com agendamento, sem .com.br</span></div>
+            <div class="ladder-row"><code>site_completo</code><span>a partir de <strong>R$ 250</strong> · .com.br no seu nome + Google se precisar · suporte R$ 59,90/mês · domínio ~R$ 40/ano à parte</span></div>
+            <p class="retainer-note">Quer um combo? A gente estuda junto o melhor pacote pro seu negócio — sem preço inventado.</p>
+          </div>
+          <p class="retainer-note reveal">
           <strong>Acompanhamento &amp; Evolução Mensal (Opcional):</strong> mantenha seu site ou sistema sempre atualizado, com backups, melhorias contínuas e suporte direto no WhatsApp.
         </p>
       </div>
@@ -904,7 +932,7 @@
               À frente da TSLopeSolutions, eu conduzo cada projeto diretamente com você — do levantamento da rotina até a publicação e os ajustes finais.
             </p>
             <p class="about-text">
-              Sem intermediários ou atendimento genérico: o foco é entregar sites que passem confiança imediata no celular e ferramentas em Python, SQLite e IA que realmente economizam tempo na operação de escritórios, negócios locais e profissionais autônomos em todo o Brasil.
+              <em>História completa em construção — Thiago vai contar em breve.</em></p><p class="about-text">Sem intermediários ou atendimento genérico: o foco é entregar sites que passem confiança imediata no celular e ferramentas em Python, SQLite e IA que realmente economizam tempo na operação de escritórios, negócios locais e profissionais autônomos em todo o Brasil.
             </p>
             <div class="about-links">
               <a href="https://github.com/tslopesolutions" target="_blank" rel="noopener noreferrer" class="project-link">Explorar projetos no GitHub ↗</a>
@@ -1300,5 +1328,10 @@
   </button>
 
   <script src="script.js?v=13"></script>
-</body>
+<script id="abas-tsl-js">
+(function(){var map={inicio:'inicio',servicos:'servicos',solucoes:'servicos',projetos:'servicos',precos:'precos',pacotes:'precos',orcamento:'precos',historia:'historia',sobre:'historia',contato:'contato'};
+function go(h){var tab=map[(h||'').replace('#','')]||'inicio';document.body.dataset.tab=tab;document.querySelectorAll('[data-tab]').forEach(function(a){a.classList.toggle('is-active',a.dataset.tab===tab)});window.scrollTo({top:0});document.querySelectorAll('.reveal').forEach(function(e){e.classList.add('is-visible','visible','revealed')});}
+document.querySelectorAll('[data-tab]').forEach(function(a){a.addEventListener('click',function(){go(a.getAttribute('href'))})});
+window.addEventListener('hashchange',function(){go(location.hash)});go(location.hash);})();
+</script></body>
 </html>
