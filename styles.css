@@ -21,8 +21,8 @@
   --gh-accent-blue-bright: #58a6ff;
   --gh-accent-green: #3fb950;
   --gh-accent-purple: #bc8cff;
-  --gh-btn-green: #238636;
-  --gh-btn-green-hover: #2ea043;
+  --gh-btn-green: #4a6741;
+  --gh-btn-green-hover: #556b2f;
 
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -398,7 +398,7 @@ a {
   overflow: hidden;
   background: var(--gh-btn-green);
   color: #ffffff;
-  box-shadow: 0 0 26px rgba(35, 134, 54, 0.35);
+  box-shadow: 0 0 26px rgba(74, 103, 65, 0.35);
 }
 
 .btn-gh-primary::after {
